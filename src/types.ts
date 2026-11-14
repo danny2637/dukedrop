@@ -17,6 +17,11 @@ export interface Person {
   color: string;
   pfp?: string; // small data URL
   bio?: string;
+  pronouns?: string;
+  housing?: string;
+  interests?: string[];
+  lookingFor?: string[];
+  photos?: string[];
 }
 
 export interface Drop {

@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
-import { HOUSING, MAJORS, TAG_GROUPS, YEARS, scheduleFor } from '../data/mock';
+import { ALL_TAGS, GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS, housingLabel, scheduleFor } from '../data/mock';
+import { TagAdder } from '../components/TagAdder';
 import { BANNER_DROP } from '../config';
 import type { Vibe } from '../types';
 import { PageHeader } from '../components/PageHeader';
@@ -33,12 +34,12 @@ export default function Settings() {
             <Field id="ln" label="Last name"><input id="ln" className="input" value={account.lastName} onChange={(e) => updateAccount({ lastName: e.target.value })} /></Field>
           </div>
           <Field id="pr" label="Pronouns"><input id="pr" className="input" value={account.pronouns} onChange={(e) => updateAccount({ pronouns: e.target.value })} /></Field>
-          <Field id="bio" label="Bio"><textarea id="bio" className="input min-h-[70px]" maxLength={160} value={account.bio} onChange={(e) => updateAccount({ bio: e.target.value })} /></Field>
+          <Field id="bio" label="Bio"><textarea id="bio" className="input min-h-[70px]" maxLength={200} value={account.bio} onChange={(e) => updateAccount({ bio: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field id="yr" label="Year"><select id="yr" className="input" value={account.year} onChange={(e) => updateAccount({ year: e.target.value })}>{YEARS.map((y) => <option key={y}>{y}</option>)}</select></Field>
-            <Field id="mj" label="Major"><select id="mj" className="input" value={account.major} onChange={(e) => updateAccount({ major: e.target.value })}>{MAJORS.map((m) => <option key={m}>{m}</option>)}</select></Field>
+            <Field id="mj" label="Major"><select id="mj" className="input" value={account.major} onChange={(e) => updateAccount({ major: e.target.value })}>{(MAJORS.includes(account.major) ? MAJORS : [account.major, ...MAJORS]).map((m) => <option key={m}>{m}</option>)}</select></Field>
           </div>
-          <Field id="hs" label="Housing"><select id="hs" className="input" value={account.housing} onChange={(e) => updateAccount({ housing: e.target.value })}>{HOUSING.map((h) => <option key={h}>{h}</option>)}</select></Field>
+          <Field id="hs" label="Housing"><select id="hs" className="input" value={housingLabel(account.housing)} onChange={(e) => updateAccount({ housing: e.target.value })}>{HOUSING.map((h) => <option key={h}>{h}</option>)}</select></Field>
           <button className="btn-ghost w-full" onClick={() => { updateAccount({ classes: scheduleFor(account.major), syncedAt: Date.now() }); toast('Classes synced from MyMadison'); }}>
             <Icon name="refresh" size={18} /> Sync classes from MyMadison
           </button>
@@ -52,9 +53,14 @@ export default function Settings() {
         </div>
         <span className="label">Interests ({account.interests.length})</span>
         <div className="flex flex-wrap gap-2">
-          {(showTags ? TAG_GROUPS.flatMap((g) => g.tags) : account.interests).map((t) => <TagChip key={t} tag={t} selected={account.interests.includes(t)} onClick={() => updateAccount({ interests: toggleIn(account.interests, t) })} />)}
+          {(showTags ? [...account.interests.filter((t) => !ALL_TAGS.includes(t)), ...TAG_GROUPS.flatMap((g) => g.tags)] : account.interests).map((t) => <TagChip key={t} tag={t} selected={account.interests.includes(t)} onClick={() => updateAccount({ interests: toggleIn(account.interests, t) })} />)}
         </div>
         <button className="mt-3 text-sm font-bold text-primary underline" onClick={() => setShowTags(!showTags)}>{showTags ? 'Show only mine' : 'Add more interests'}</button>
+        <div className="mt-3"><TagAdder id="settings-tag" label="Make your own tag" onAdd={(t) => { if (!account.interests.includes(t)) updateAccount({ interests: [...account.interests, t] }); toast(`#${t} added`); }} /></div>
+        <span className="label mt-5 block">Hoping to find</span>
+        <div className="flex flex-wrap gap-2">
+          {GOALS.map((g) => <TagChip key={g} tag={g} label={g} selected={account.goals.includes(g)} onClick={() => updateAccount({ goals: toggleIn(account.goals, g) })} />)}
+        </div>
       </Section>
 
       <Section title="Preferences">
@@ -85,12 +91,12 @@ export default function Settings() {
         <p className="mb-3 text-sm text-muted">Make a second account to demo hosting and joining. Open another tab to use both at once; changes show up instantly.</p>
         <ul className="space-y-2">
           <li className="flex items-center gap-3 rounded-2xl bg-lav/30 p-2.5">
-            <Avatar id={account.id} size={40} ring={false} />
+            <Avatar id={account.id} size={40} ring={false} link={false} />
             <span className="min-w-0 flex-1"><span className="block truncate font-extrabold">{account.firstName} {account.lastName}</span><span className="block truncate text-xs text-muted">Signed in · {account.email}</span></span>
           </li>
           {others.map((a) => (
             <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-line p-2.5">
-              <Avatar id={a.id} size={40} ring={false} />
+              <Avatar id={a.id} size={40} ring={false} link={false} />
               <span className="min-w-0 flex-1"><span className="block truncate font-extrabold">{a.firstName} {a.lastName}</span><span className="block truncate text-xs text-muted">{a.email}</span></span>
               <button className="btn-primary !min-h-[40px] !px-3 text-sm" onClick={() => { switchAccount(a.id); nav('/'); toast(`Switched to ${a.firstName}`); }}>Switch</button>
               <button className="icon-btn !h-10 !w-10" aria-label={`Remove ${a.firstName} from this device`} onClick={() => removeAccount(a.id)}><Icon name="x" size={16} /></button>

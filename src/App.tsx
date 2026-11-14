@@ -16,6 +16,7 @@ import Duke from './pages/Duke';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import Emergency from './pages/Emergency';
+import Person from './pages/Person';
 
 function Shell() {
   const { account, priv } = useStore();
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/emergency" element={<Emergency />} />
+        <Route path="/u/:id" element={<Person />} />
         <Route path="/quest/:id" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

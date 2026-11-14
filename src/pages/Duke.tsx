@@ -104,7 +104,7 @@ function Bubble({ m, isLast, me, drops }: { m: DukeMessage; isLast: boolean; fir
     return (
       <div className="flex items-end justify-end gap-2">
         <p className="max-w-[78%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-onprimary">{m.text}</p>
-        <Avatar id={me} size={28} ring={false} />
+        <Avatar id={me} size={28} ring={false} link={false} />
       </div>
     );
   }

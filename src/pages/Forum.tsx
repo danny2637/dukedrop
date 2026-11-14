@@ -5,6 +5,7 @@ import { ALL_TAGS } from '../data/mock';
 import { timeAgo } from '../lib/time';
 import { Sheet } from '../components/Sheet';
 import { TagChip } from '../components/TagChip';
+import { TagAdder } from '../components/TagAdder';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
@@ -138,7 +139,8 @@ function Composer({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <div>
           <span className="label">Hashtags</span>
-          <div className="flex flex-wrap gap-2">{ALL_TAGS.map((t) => <TagChip key={t} tag={t} selected={tags.includes(t)} onClick={() => setTags((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t].slice(0, 6)))} />)}</div>
+          <div className="mb-3"><TagAdder id="ask-tag" label="Make your own" onAdd={(t) => setTags((s) => (s.includes(t) ? s : [...s, t].slice(0, 6)))} /></div>
+          <div className="flex flex-wrap gap-2">{[...tags.filter((t) => !ALL_TAGS.includes(t)), ...ALL_TAGS].map((t) => <TagChip key={t} tag={t} selected={tags.includes(t)} onClick={() => setTags((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t].slice(0, 6)))} />)}</div>
         </div>
         <button className="btn-primary w-full" disabled={!title.trim()}>Post question</button>
       </form>

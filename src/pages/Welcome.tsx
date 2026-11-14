@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
-import { HOUSING, MAJORS, TAG_GROUPS, YEARS, scheduleFor } from '../data/mock';
+import { GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS, scheduleFor } from '../data/mock';
 import { fmtClock } from '../lib/duke';
 import { fileToDataUrl } from '../lib/image';
 import type { Vibe } from '../types';
 import { PixelScene, SpeechBubble } from '../components/PixelScene';
 import { TagChip } from '../components/TagChip';
+import { TagAdder } from '../components/TagAdder';
 import { Avatar } from '../components/Avatar';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
@@ -54,6 +55,7 @@ export default function Welcome() {
 
   const emailOk = /^[a-z0-9._-]+@(dukes\.)?jmu\.edu$/i.test(f.email.trim());
   const existing = Object.values(state.accounts);
+  const custom = f.interests.filter((t) => !TAG_GROUPS.some((g) => g.tags.includes(t)));
   const next = () => setStep((s) => s + 1);
   const finish = () => {
     createAccount({
@@ -115,7 +117,7 @@ export default function Welcome() {
                 <div className="space-y-2">
                   {existing.map((a) => (
                     <button key={a.id} onClick={() => switchAccount(a.id)} className="card flex w-full items-center gap-3 p-3 text-left">
-                      <Avatar id={a.id} size={40} ring={false} />
+                      <Avatar id={a.id} size={40} ring={false} link={false} />
                       <span className="flex-1"><span className="block font-extrabold">{a.firstName} {a.lastName}</span><span className="block text-xs text-muted">{a.email}</span></span>
                       <Icon name="chevron" className="text-muted" />
                     </button>
@@ -164,10 +166,6 @@ export default function Welcome() {
               </label>
               <div className="flex-1"><Input id="pr" label="Pronouns (optional)" placeholder="she/her, he/him, they/them" value={f.pronouns} onChange={(v) => set('pronouns', v)} /></div>
             </div>
-            <div>
-              <label htmlFor="bio" className="label">Short bio (optional)</label>
-              <textarea id="bio" className="input min-h-[80px]" maxLength={160} placeholder="Coffee snob, intramural soccer, always down for Cook Out" value={f.bio} onChange={(e) => set('bio', e.target.value)} />
-            </div>
             {footer('Continue', true)}
           </Q>
         )}
@@ -198,7 +196,7 @@ export default function Welcome() {
 
         {step === 4 && (
           <Q title="Where do you live?" sub="Helps us show drops that are easy to get to.">
-            <Pills options={HOUSING} value={[f.housing]} onPick={(v) => set('housing', v)} />
+            <Pills options={HOUSING} value={[f.housing]} onPick={(v) => set('housing', v)} big />
             <p className="label pt-2">How do you usually get around?</p>
             <Pills options={['Walking', 'Bus (HDPT)', 'Bike or scooter', 'I have a car']} value={[f.transport]} onPick={(v) => set('transport', v)} />
             {footer('Continue', !!f.housing && !!f.transport)}
@@ -207,6 +205,13 @@ export default function Welcome() {
 
         {step === 5 && (
           <Q title="What are you into?" sub={`Pick at least 3. These shape your feed and Duke’s suggestions. (${f.interests.length} picked)`}>
+            <TagAdder id="own-tag" label="Don’t see yours? Make your own" onAdd={(t) => setF((s) => ({ ...s, interests: s.interests.includes(t) ? s.interests : [...s.interests, t] }))} />
+            {custom.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-muted">Your own</p>
+                <div className="flex flex-wrap gap-2">{custom.map((t) => <TagChip key={t} tag={t} selected onClick={() => toggle('interests', t)} />)}</div>
+              </div>
+            )}
             {TAG_GROUPS.map((g) => (
               <div key={g.label}>
                 <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-muted">{g.label}</p>
@@ -241,9 +246,14 @@ export default function Welcome() {
         )}
 
         {step === 9 && (
-          <Q title="What are you hoping to find?" sub="Duke uses this to personalize your check-ins.">
-            <Pills multi options={['Close friends', 'Study partners', 'Workout buddies', 'Explore Harrisonburg', 'Clubs and orgs', 'Just stuff to do']} value={f.goals} onPick={(v) => toggle('goals', v)} />
-            {footer('Continue', f.goals.length > 0)}
+          <Q title="What are you hoping to find?" sub="Pick any that fit. Duke uses this to personalize your check-ins.">
+            <Pills multi options={GOALS} value={f.goals} onPick={(v) => toggle('goals', v)} />
+            <div className="pt-2">
+              <label htmlFor="bio" className="label">In your own words (optional)</label>
+              <textarea id="bio" className="input min-h-[96px]" maxLength={200} placeholder="New to JMU and looking for people to get food with after class. Big into indie music and cozy games." value={f.bio} onChange={(e) => set('bio', e.target.value)} />
+              <p className="mt-1.5 flex justify-between text-xs text-muted"><span>This becomes your profile bio. You can change it later in Settings.</span><span>{f.bio.length}/200</span></p>
+            </div>
+            {footer('Continue', f.goals.length > 0 || !!f.bio.trim())}
           </Q>
         )}
 
@@ -254,6 +264,7 @@ export default function Welcome() {
               <div>
                 <p className="font-extrabold">{f.firstName} {f.lastName}</p>
                 <p className="text-sm text-muted">{f.year} · {f.major}</p>
+                {f.bio.trim() && <p className="mt-1 text-sm">{f.bio.trim()}</p>}
                 <p className="mt-1 text-xs font-bold text-primary">{f.interests.slice(0, 5).map((t) => `#${t}`).join(' ')}</p>
               </div>
             </div>

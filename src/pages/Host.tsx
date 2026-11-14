@@ -8,6 +8,7 @@ import { fileToDataUrl } from '../lib/image';
 import type { Drop, Place, Vibe } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { TagChip } from '../components/TagChip';
+import { TagAdder } from '../components/TagAdder';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { VIBES } from '../components/VibeBadge';
 import { MapView } from '../components/MapView';
@@ -250,7 +251,8 @@ function CreateDrop() {
 
         <div>
           <span className="label">Hashtags (up to 6)</span>
-          <div className="flex flex-wrap gap-2">{ALL_TAGS.map((t) => <TagChip key={t} tag={t} selected={f.tags.includes(t)} onClick={() => set('tags', f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t].slice(0, 6))} />)}</div>
+          <div className="mb-3"><TagAdder id="host-tag" label="Make your own" onAdd={(t) => { if (!f.tags.includes(t)) set('tags', [...f.tags, t].slice(0, 6)); }} /></div>
+          <div className="flex flex-wrap gap-2">{[...f.tags.filter((t) => !ALL_TAGS.includes(t)), ...ALL_TAGS].map((t) => <TagChip key={t} tag={t} selected={f.tags.includes(t)} onClick={() => set('tags', f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t].slice(0, 6))} />)}</div>
         </div>
 
         {error && <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">{error}</p>}
@@ -271,7 +273,7 @@ function CoHostPicker({ options, value, onChange }: { options: string[]; value: 
         if (!p) return null;
         return (
           <button type="button" key={id} aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== id) : [...value, id].slice(-2))} className={`flex min-h-[44px] shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-bold ${on ? 'bg-primary text-onprimary' : 'border border-line bg-surface'}`}>
-            <Avatar id={id} size={32} ring={false} />
+            <Avatar id={id} size={32} ring={false} link={false} />
             {p.name.split(' ')[0]}
           </button>
         );

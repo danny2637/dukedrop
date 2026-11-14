@@ -183,7 +183,7 @@ function useStoreValue() {
     const map = new Map<string, Person>();
     PEOPLE.forEach((p) => map.set(p.id, p));
     state.shared.users.forEach((u) => map.set(u.id, u));
-    Object.values(state.accounts).forEach((a) => map.set(a.id, { id: a.id, name: `${a.firstName} ${a.lastName}`.trim(), year: a.year, major: a.major, verified: true, color: a.color, pfp: a.pfp, bio: a.bio }));
+    Object.values(state.accounts).forEach((a) => map.set(a.id, { id: a.id, name: `${a.firstName} ${a.lastName}`.trim(), year: a.year, major: a.major, verified: true, color: a.color, pfp: a.pfp, bio: a.bio, pronouns: a.pronouns, housing: a.housing, interests: a.interests, lookingFor: a.goals, photos: a.photos }));
     return map;
   }, [state.shared.users, state.accounts]);
   const personById = useCallback((id: string) => people.get(id), [people]);

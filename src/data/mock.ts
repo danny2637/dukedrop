@@ -10,44 +10,116 @@ const NOW = Date.now();
 
 export const YEARS = ['First-year', 'Sophomore', 'Junior', 'Senior', 'Grad student'];
 
+// Undergraduate majors from jmu.edu/academics/programs.shtml (Nov 2026).
 export const MAJORS = [
   'Undeclared',
+  'Accounting',
+  'Anthropology',
+  'Architectural Design',
+  'Art',
+  'Art History',
   'Biology',
+  'Biophysical Chemistry',
+  'Biotechnology',
   'Business Management',
+  'Chemistry',
+  'Communication Sciences and Disorders',
   'Communication Studies',
+  'Computer Information Systems',
   'Computer Science',
+  'Dance',
+  'Dietetics',
+  'Economics',
+  'Elementary Education',
   'Engineering',
+  'English',
+  'Environmental Earth Science',
+  'Finance',
+  'Geography',
+  'Geology',
+  'Global Religions and Cultures',
+  'Graphic Design',
   'Health Sciences',
+  'Health Services Administration',
+  'History',
+  'Hospitality Management',
+  'Inclusive Early Childhood Education',
+  'Individualized Study',
+  'Industrial Design',
+  'Information Technology',
   'Integrated Science and Technology',
+  'Intelligence Analysis',
+  'International Affairs',
+  'International Business',
+  'Justice Studies',
   'Kinesiology',
-  'Media Arts and Design (SMAD)',
+  'Marketing',
+  'Mathematics',
+  'Media Arts and Design',
+  'Middle Grades Education',
+  'Modern Foreign Languages',
   'Music',
+  'Musical Theatre',
   'Nursing',
+  'Philosophy',
+  'Physics',
+  'Political Science',
   'Psychology',
-  'Studio Art',
+  'Public Administration',
+  'Quantitative Finance',
+  'Secondary Education',
+  'Social Work',
+  'Sociology',
+  'Special Education',
+  'Sport and Recreation Management',
+  'Statistics',
+  'Theatre',
+  'Writing, Rhetoric and Technical Communication',
 ];
 
-export const HOUSING = [
-  'Bluestone area hall',
-  'Village area hall',
-  'Lakeside area hall',
-  'Skyline area hall',
-  'Off campus (walkable)',
-  'Off campus (need the bus)',
-  'Commuter from home',
-];
+export const HOUSING = ['On campus', 'Off campus', 'I live in town'];
+
+/** Maps housing answers saved before the options were simplified. */
+export function housingLabel(h: string) {
+  if (HOUSING.includes(h)) return h;
+  if (/off campus/i.test(h)) return 'Off campus';
+  if (/commut|town/i.test(h)) return 'I live in town';
+  return h ? 'On campus' : '';
+}
 
 // ---------- Tags (shared by drops, interests and the forum) ----------
 export const TAG_GROUPS: { label: string; tags: string[] }[] = [
-  { label: 'Food and hangouts', tags: ['foodrun', 'coffee', 'latenight', 'cooking', 'meetpeople', 'movienight'] },
-  { label: 'Study', tags: ['studygroup', 'finals', 'quietstudy', 'exams', 'career'] },
-  { label: 'Active', tags: ['gym', 'pickup', 'intramurals', 'yoga', 'hiking', 'dance'] },
-  { label: 'Out and about', tags: ['downtown', 'thrifting', 'farmersmarket', 'sunset', 'roadtrip', 'outdoors'] },
-  { label: 'Music and art', tags: ['livemusic', 'openmic', 'karaoke', 'art', 'photography'] },
-  { label: 'Games', tags: ['boardgames', 'gaming', 'gameday', 'dukesfootball'] },
+  { label: 'Food and hangouts', tags: ['foodrun', 'coffee', 'latenight', 'cooking', 'baking', 'meetpeople', 'movienight', 'anime'] },
+  { label: 'Study', tags: ['studygroup', 'finals', 'quietstudy', 'exams', 'career', 'research'] },
+  { label: 'Active', tags: ['gym', 'pickup', 'intramurals', 'yoga', 'running', 'climbing', 'hiking', 'dance'] },
+  { label: 'Out and about', tags: ['downtown', 'thrifting', 'farmersmarket', 'sunset', 'roadtrip', 'outdoors', 'concerts'] },
+  { label: 'Music', tags: ['livemusic', 'openmic', 'karaoke', 'indie', 'hiphop', 'rnb', 'pop', 'rock', 'country', 'edm', 'jazz', 'kpop', 'latin', 'metal', 'punk', 'classical', 'vinyl'] },
+  { label: 'Games', tags: ['boardgames', 'gaming', 'fps', 'rpg', 'cozygames', 'fighting', 'strategy', 'sportsgames', 'battleroyale', 'mmo', 'indiegames', 'retrogames', 'nintendo', 'mobilegames', 'dnd', 'cardgames'] },
+  { label: 'Art and making', tags: ['art', 'photography', 'film', 'writing', 'crafts', 'fashion'] },
+  { label: 'Sports to watch', tags: ['gameday', 'dukesfootball', 'dukesbasketball', 'nfl', 'nba', 'soccer'] },
   { label: 'Community', tags: ['firstyear', 'transfer', 'commuter', 'international', 'volunteering', 'faith', 'culture', 'clubs', 'wellness', 'petlovers'] },
 ];
 export const ALL_TAGS = TAG_GROUPS.flatMap((g) => g.tags);
+
+/** Turns typed text into a hashtag: lowercase letters and numbers only. */
+export const cleanTag = (t: string) => t.toLowerCase().replace(/^#+/, '').replace(/[^a-z0-9]/g, '').slice(0, 24);
+
+export const GOALS = [
+  'Close friends',
+  'Study partners',
+  'Workout buddies',
+  'Someone to eat with',
+  'Concert and show buddies',
+  'A gaming squad',
+  'A going-out group',
+  'People in my major',
+  'Creative collaborators',
+  'Explore Harrisonburg',
+  'Clubs and orgs',
+  'Faith community',
+  'Future roommates',
+  'Just stuff to do',
+];
 
 export const CATEGORIES = ['Food', 'Study', 'Sports', 'Fitness', 'Outdoors', 'Music', 'Games', 'Arts', 'Explore', 'Wellness'];
 
@@ -91,16 +163,16 @@ const P = (name: string) => PLACES.find((p) => p.name.startsWith(name))!;
 
 // ---------- Fictional people ----------
 export const PEOPLE: Person[] = [
-  { id: 'p1', name: 'Jane Doe', year: 'Junior', major: 'Nursing', verified: true, color: '#E8B4C8', bio: 'Night-shift nursing student, day-shift coffee addict.' },
-  { id: 'p2', name: 'Alex Smith', year: 'Senior', major: 'Kinesiology', verified: true, color: '#B8D4E8', bio: 'Pickup ball every Tuesday. All skill levels.' },
-  { id: 'p3', name: 'Sam Lee', year: 'Sophomore', major: 'Computer Science', verified: true, color: '#C9B8E8', bio: 'CS 345 survivor. Will explain recursion for snacks.' },
-  { id: 'p4', name: 'Chris Brown', year: 'First-year', major: 'Music', verified: true, color: '#E8D4A8', bio: 'Guitar, open mics, and too many playlists.' },
-  { id: 'p5', name: 'Taylor Jones', year: 'Junior', major: 'Biology', verified: true, color: '#B8E8C4', bio: 'Hikes, birds, and very bad puns.' },
-  { id: 'p6', name: 'Jordan Miller', year: 'Sophomore', major: 'Studio Art', verified: true, color: '#F2C6A8', bio: 'Thrifting is a sport. I am an athlete.' },
-  { id: 'p7', name: 'Casey Davis', year: 'Senior', major: 'Business Management', verified: true, color: '#A8C8E8' },
-  { id: 'p8', name: 'Riley Wilson', year: 'First-year', major: 'Health Sciences', verified: true, color: '#E8C8E0' },
-  { id: 'p9', name: 'Morgan Clark', year: 'Junior', major: 'Media Arts and Design (SMAD)', verified: true, color: '#D4E8A8' },
-  { id: 'p10', name: 'Jamie Lewis', year: 'Grad student', major: 'Psychology', verified: true, color: '#E0D0F0' },
+  { id: 'p1', name: 'Jane Doe', year: 'Junior', major: 'Nursing', verified: true, color: '#E8B4C8', pronouns: 'she/her', housing: 'Off campus', interests: ['coffee', 'indie', 'thrifting', 'cozygames', 'yoga', 'sunset', 'baking', 'concerts'], lookingFor: ['Study partners', 'Concert and show buddies', 'Someone to eat with'], bio: 'Night-shift nursing student, day-shift coffee addict. Will trade flashcards for Cook Out. Currently stuck on Stardew Valley year 3.' },
+  { id: 'p2', name: 'Alex Smith', year: 'Senior', major: 'Kinesiology', verified: true, color: '#B8D4E8', bio: 'Pickup ball every Tuesday. All skill levels.', pronouns: 'he/him', interests: ['pickup', 'gym', 'nba', 'hiphop', 'sportsgames'] },
+  { id: 'p3', name: 'Sam Lee', year: 'Sophomore', major: 'Computer Science', verified: true, color: '#C9B8E8', bio: 'CS 345 survivor. Will explain recursion for snacks.', pronouns: 'they/them', interests: ['studygroup', 'rpg', 'dnd', 'anime', 'edm'] },
+  { id: 'p4', name: 'Chris Brown', year: 'First-year', major: 'Music', verified: true, color: '#E8D4A8', bio: 'Guitar, open mics, and too many playlists.', pronouns: 'he/him', interests: ['openmic', 'livemusic', 'rock', 'vinyl', 'concerts'] },
+  { id: 'p5', name: 'Taylor Jones', year: 'Junior', major: 'Biology', verified: true, color: '#B8E8C4', bio: 'Hikes, birds, and very bad puns.', pronouns: 'she/her', interests: ['hiking', 'outdoors', 'country', 'farmersmarket'] },
+  { id: 'p6', name: 'Jordan Miller', year: 'Sophomore', major: 'Art', verified: true, color: '#F2C6A8', bio: 'Thrifting is a sport. I am an athlete.', pronouns: 'she/her', interests: ['thrifting', 'fashion', 'art', 'kpop'] },
+  { id: 'p7', name: 'Casey Davis', year: 'Senior', major: 'Business Management', verified: true, color: '#A8C8E8', interests: ['career', 'gameday', 'dukesfootball', 'pop'] },
+  { id: 'p8', name: 'Riley Wilson', year: 'First-year', major: 'Health Sciences', verified: true, color: '#E8C8E0', interests: ['firstyear', 'running', 'rnb', 'movienight'] },
+  { id: 'p9', name: 'Morgan Clark', year: 'Junior', major: 'Media Arts and Design', verified: true, color: '#D4E8A8', interests: ['film', 'photography', 'indiegames', 'jazz'] },
+  { id: 'p10', name: 'Jamie Lewis', year: 'Grad student', major: 'Psychology', verified: true, color: '#E0D0F0', interests: ['quietstudy', 'wellness', 'boardgames', 'classical'] },
 ];
 
 // ---------- Drops (all student-led) ----------

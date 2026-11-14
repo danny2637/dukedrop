@@ -105,7 +105,7 @@ export default function DropDetail() {
                 <Avatar id={pid} size={46} />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold uppercase tracking-wide text-muted">{i === 0 ? 'Host' : 'Co-host'}</p>
-                  <p className="font-extrabold">{pid === me ? `You (${account?.firstName})` : p?.name} {p?.verified && <span className="ml-1 rounded bg-[#5B8DEF]/15 px-1 text-[10px] font-extrabold text-[#3F6FD8]">JMU verified</span>}</p>
+                  <p className="font-extrabold">{pid === me ? `You (${account?.firstName})` : <Link to={`/u/${pid}`} className="underline decoration-line underline-offset-2">{p?.name}</Link>} {p?.verified && <span className="ml-1 rounded bg-[#5B8DEF]/15 px-1 text-[10px] font-extrabold text-[#3F6FD8]">JMU verified</span>}</p>
                   {pid !== me && <p className="truncate text-sm text-muted">{p?.year} · {p?.major}</p>}
                 </div>
                 {pid !== me && (
