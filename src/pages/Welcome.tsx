@@ -162,7 +162,7 @@ export default function Welcome() {
         )}
 
         {step === 3 && (
-          <Q title="What are you taking?" sub="Add your classes so Duke can plan around them. Just the class number and time. We don’t connect to MyMadison.">
+          <Q title="What are you taking?" sub="Add your classes so Duke can plan around them. Just the class number and time.">
             <div className="grid grid-cols-2 gap-3">
               <Select id="yr" label="Year" value={f.year} options={YEARS} onChange={(v) => set('year', v)} />
               <Select id="mj" label="Major" value={f.major} options={MAJORS} onChange={(v) => set('major', v)} />
