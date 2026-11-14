@@ -44,7 +44,7 @@ Other demo tricks: tap the DukeDrop logo 3 times fast for a drop alert. Settings
 | All demo data: drops, places (OpenStreetMap coordinates), people, forum posts, class schedules, hashtags, emergency numbers | `src/data/mock.ts` |
 | Duke Dog's conversation and suggestions | `src/lib/duke.ts` |
 | App name and demo alert drop | `src/config.ts` (also `index.html` and `public/manifest.json`) |
-| Logo | `public/logo.png` (the header falls back to a wordmark if it's missing) |
+| Logo and app icons | `public/logo.png` (header wordmark) and `public/icons/` (Duke Dog map pin from the logo) |
 | Colors and dark mode | `src/index.css` + `tailwind.config.js` |
 | App state and saving | `src/store/AppStore.tsx` |
 

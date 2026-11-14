@@ -22,7 +22,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between bg-bg/85 px-5 pb-2 pt-[max(env(safe-area-inset-top),12px)] backdrop-blur">
       <button onClick={onLogo} className="-ml-1 flex min-h-[44px] items-center rounded-xl px-1" aria-label={`${APP_NAME} home`}>
-        <Logo height={34} />
+        <Logo height={46} />
       </button>
       <Link to="/emergency" aria-label="Emergency help" className="icon-btn !rounded-full !bg-danger/10 !text-danger ring-1 ring-danger/30">
         <Icon name="shield" />

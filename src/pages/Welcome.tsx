@@ -90,7 +90,7 @@ export default function Welcome() {
     <div className="phone">
       <div key={step} className="animate-pageIn flex flex-1 flex-col px-5 pb-8 pt-[max(env(safe-area-inset-top),20px)]">
         <div className="mb-4 flex items-center justify-between">
-          <Logo height={32} />
+          <Logo height={step === 0 ? 56 : 40} />
           {step > 0 && (
             <div className="h-2 w-28 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step} aria-label={`Step ${step} of ${STEPS - 1}`}>
               <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(step / (STEPS - 1)) * 100}%` }} />
