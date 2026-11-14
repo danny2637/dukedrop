@@ -2,11 +2,11 @@ import { NavLink } from 'react-router-dom';
 import { Icon } from './Icon';
 
 const TABS = [
-  { to: '/', label: 'Quests', icon: 'compass', end: true },
+  { to: '/', label: 'Drops', icon: 'compass', end: true },
   { to: '/forum', label: 'Forum', icon: 'forum' },
-  { to: '/checkin', label: 'Check-in', icon: 'heart' },
-  { to: '/passport', label: 'Passport', icon: 'passport' },
+  { to: '/duke', label: 'Duke', icon: 'dog' },
   { to: '/profile', label: 'Profile', icon: 'user' },
+  { to: '/settings', label: 'Settings', icon: 'gear' },
 ];
 
 export function TabBar() {
@@ -18,11 +18,7 @@ export function TabBar() {
             <NavLink
               to={t.to}
               end={t.end}
-              className={({ isActive }) =>
-                `flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-bold transition ${
-                  isActive ? 'bg-lav/45 text-ink dark:bg-lav/50' : 'text-muted hover:text-ink'
-                }`
-              }
+              className={({ isActive }) => `flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-bold transition ${isActive ? 'bg-lav/45 text-ink dark:bg-lav/50' : 'text-muted hover:text-ink'}`}
             >
               <Icon name={t.icon} size={22} />
               {t.label}

@@ -1,0 +1,127 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { computeStreak, useStore } from '../store/AppStore';
+import { MOOD_LABELS } from '../lib/duke';
+import { dayKey } from '../lib/time';
+import type { DukeMessage } from '../types';
+import { PixelScene, SpeechBubble, DukeAvatar } from '../components/PixelScene';
+import { MoodSlider } from '../components/MoodSlider';
+import { DropRow } from '../components/DropCard';
+import { Avatar } from '../components/Avatar';
+import { Icon } from '../components/Icon';
+
+export default function Duke() {
+  const { account, priv, drops, me, startCheckin, answerDuke } = useStore();
+  const [text, setText] = useState('');
+  const [mood, setMood] = useState(3);
+  const endRef = useRef<HTMLDivElement>(null);
+  const messages = priv.duke.messages;
+  const flow = priv.duke.flow;
+  const today = dayKey();
+  const checkedInToday = !!priv.checkins[today];
+  const streak = computeStreak(priv.checkins);
+  const lastDuke = [...messages].reverse().find((m) => m.from === 'duke');
+  const last = messages[messages.length - 1];
+  const awaitingMood = flow?.day === today && flow.step === 'mood';
+
+  // Start today's check-in automatically when Duke hasn't asked yet.
+  useEffect(() => {
+    if (!checkedInToday && !(flow?.day === today)) startCheckin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Runs after the page's own scroll-to-top, so the newest message stays in view.
+  useEffect(() => {
+    const t = window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 120);
+    return () => window.clearTimeout(t);
+  }, [messages.length]);
+
+  const sendText = (t: string) => {
+    if (!t.trim()) return;
+    answerDuke(t.trim());
+    setText('');
+  };
+
+  return (
+    <div className="flex min-h-[calc(100dvh-140px)] flex-col">
+      <section className="relative z-10 flex items-center gap-3 px-5 pb-2 pt-1">
+        <div className="flex-1">
+          <h1 className="text-xl font-extrabold">Duke</h1>
+          <p className="text-sm text-muted">Your check-in buddy</p>
+        </div>
+        {streak > 0 && <span className="rounded-full bg-gold/15 px-3 py-1.5 text-sm font-extrabold text-[#8A5A12] dark:text-gold" aria-label={`${streak} day check-in streak`}>{streak}-day streak</span>}
+      </section>
+
+      <PixelScene height={250}>
+        <div className="absolute inset-x-6 top-4 flex justify-center" aria-live="polite">
+          {lastDuke && (
+            <SpeechBubble className="max-w-[300px] text-[15px] leading-snug">
+              <span className="line-clamp-4">{lastDuke.text}</span>
+            </SpeechBubble>
+          )}
+        </div>
+      </PixelScene>
+
+      <section aria-label="Chat with Duke" className="-mt-3 flex-1 space-y-3 rounded-t-3xl bg-surface/80 px-4 pb-4 pt-5 shadow-card">
+        {messages.length === 0 && <p className="text-center text-sm text-muted">Say hi to Duke!</p>}
+        {messages.map((m, i) => (
+          <Bubble key={m.id} m={m} isLast={i === messages.length - 1} firstName={account?.firstName ?? ''} me={me} drops={drops} />
+        ))}
+
+        {awaitingMood && last?.widget === 'mood' && (
+          <div className="animate-pop ml-11 rounded-2xl border border-line bg-bg p-4">
+            <MoodSlider value={mood} onChange={setMood} />
+            <button className="btn-primary mt-3 w-full" onClick={() => answerDuke(MOOD_LABELS[mood - 1], String(mood))}>Check in</button>
+          </div>
+        )}
+
+        {last?.from === 'duke' && last.quick && !awaitingMood && (
+          <div className="ml-11 flex flex-wrap gap-2">
+            {last.quick.map((q) => <button key={q} onClick={() => answerDuke(q)} className="animate-pop min-h-[40px] rounded-full border border-primary/40 bg-bg px-4 text-sm font-bold text-primary">{q}</button>)}
+          </div>
+        )}
+
+        {checkedInToday && flow?.step === 'done' && !last?.quick && (
+          <p className="pt-1 text-center text-xs font-bold text-muted">Today’s check-in is done. Duke’s still here to chat.</p>
+        )}
+        <div ref={endRef} />
+      </section>
+
+      <form
+        className="sticky bottom-[88px] z-20 mx-3 mt-2 flex items-center gap-2 rounded-full border border-line bg-surface p-1.5 pl-3 shadow-soft"
+        onSubmit={(e) => { e.preventDefault(); sendText(text); }}
+      >
+        <DukeAvatar size={32} />
+        <label htmlFor="duke-input" className="sr-only">Message Duke</label>
+        <input id="duke-input" className="min-h-[40px] flex-1 bg-transparent text-sm placeholder:text-muted focus:outline-none" placeholder={awaitingMood ? 'Or tell Duke how you’re feeling…' : 'Tell Duke what’s on your mind…'} value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="flex h-10 w-12 items-center justify-center rounded-full bg-primary text-onprimary disabled:opacity-40" aria-label="Send" disabled={!text.trim()}><Icon name="send" size={18} /></button>
+      </form>
+    </div>
+  );
+}
+
+function Bubble({ m, isLast, me, drops }: { m: DukeMessage; isLast: boolean; firstName: string; me: string; drops: ReturnType<typeof useStore>['drops'] }) {
+  if (m.from === 'me') {
+    return (
+      <div className="flex items-end justify-end gap-2">
+        <p className="max-w-[78%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-onprimary">{m.text}</p>
+        <Avatar id={me} size={28} ring={false} />
+      </div>
+    );
+  }
+  const suggested = (m.dropIds ?? []).map((id) => drops.find((d) => d.id === id)).filter(Boolean);
+  return (
+    <div className={`flex items-start gap-2 ${isLast ? 'animate-pop' : ''}`}>
+      <DukeAvatar size={34} />
+      <div className="min-w-0 max-w-[85%] space-y-2">
+        <p className="rounded-2xl rounded-tl-md bg-bg px-3.5 py-2 text-sm shadow-card">{m.text}</p>
+        {suggested.map((d) => <DropRow key={d!.id} drop={d!} />)}
+        {m.widget === 'counseling' && (
+          <div className="grid grid-cols-2 gap-2">
+            <a href="tel:5405686552" className="btn bg-lav/50 text-sm text-ink">Call Counseling</a>
+            <Link to="/emergency" className="btn-ghost text-sm">More help</Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

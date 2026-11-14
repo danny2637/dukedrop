@@ -1,6 +1,6 @@
-# SideQuest for JMU 🐾
+# DukeDrop
 
-A mobile-first PWA that helps James Madison University students find small, low-pressure meetups ("side quests"). It's a hackathon demo: everything runs on fake data in the browser. There's no backend, no real login, and no real push notifications.
+A mobile-first PWA that helps James Madison University students find small, low-pressure hangouts ("drops") and check in with Duke Dog every day. It's a make-a-thon demo: everything runs in the browser on fake data. There's no backend, real login or real push notifications.
 
 **Live:** https://sidequest-jmu.vercel.app · **Repo:** https://github.com/danny2637/sidequest-jmu
 
@@ -16,60 +16,40 @@ npm run dev        # http://localhost:5173
 
 To try it on your phone over Wi-Fi, run `npm run dev -- --host` and open the Network URL it prints.
 
-Production build and preview:
+## What's in the demo
 
-```bash
-npm run build      # outputs dist/
-npm run preview
-```
+- **Onboarding:** JMU email with fake verification (any 6-digit code works), a mock MyMadison sync (year, major, class schedule), profile photo, and a long interest survey (housing, getting around, interests, vibes, group size, free times, goals).
+- **Drops feed:** search, time tabs (next hour / tonight / weekend / anytime), filters (group size, duration, vibe, activity type, open spots, fits my class schedule), hashtags, live countdowns.
+- **Drop page:** real OpenStreetMap map and directions, host and co-hosts, group chat, photos, share, report or block, and a full-screen check-in (GPS when allowed → "is this the drop?" → group photo).
+- **Host:** typed-in host questions plus safety rules, then a create form with map pin drop, place search, co-hosts, and warnings when the time overlaps your classes or another drop you joined.
+- **Duke:** the daily check-in pops up the first time you open the app each day. Duke then asks about mood, sleep, today's classes (from MyMadison), social battery and plans, and suggests drops. After that it's a chat you can come back to.
+- **Forum:** hashtags, search, sort (newest / most replies / unanswered), time and "my posts" filters, replies.
+- **Profile:** photo, bio, interests, read-only MyMadison classes, photo gallery, drops you're hosting and going to.
+- **Settings:** edit profile and interests, drop alerts, dark mode, blocked users, accounts on this device, demo tools.
+- **Emergency** (shield button): 911, JMU Police, Counseling Center, 988, nearby services, and a report form.
 
-## Deploy (static site)
+## Demoing host → join with two accounts
 
-The app uses hash routing (`/#/quest/q-cookout`) and relative asset paths, so `dist/` works on any static host with no rewrite rules.
+1. Sign up as the first student.
+2. Settings → **Add account** → sign up as a second student.
+3. Open the app in a **second browser tab**. Each tab stays signed in to its own account, and changes show up in the other tab instantly.
+4. Host a drop in one tab. The other tab gets a "New drop nearby" alert, and can join and chat live.
 
-- **Vercel:** import the repo. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
-- **Netlify:** build command `npm run build`, publish directory `dist`. You can also drag `dist/` into app.netlify.com/drop.
-- **GitHub Pages:** run `npm run build`, then push `dist/` to a `gh-pages` branch (for example with `npx gh-pages -d dist`).
-
-Once it's deployed over HTTPS, open it on a phone and choose **Add to Home Screen**. The manifest and service worker make it open standalone.
+Other demo tricks: tap the DukeDrop logo 3 times fast for a drop alert. Settings → Demo tools has "Replay morning check-in", "Simulate 3 host reports" (posting gets paused), and "Reset demo".
 
 ## Where to edit things
 
 | What | File |
 | --- | --- |
-| **All mock data** (quests, people, forum posts, stamps, crew, emergency numbers, nearby services, host rules) | `src/data/mock.ts` |
-| App name / tagline | `src/config.ts` (also `index.html` `<title>` and `public/manifest.json`) |
-| Emergency phone numbers (**TODO: replace the placeholders**) | `EMERGENCY_CONTACTS` in `src/data/mock.ts` |
-| Colors / dark mode tokens | `src/index.css` (`:root` and `.dark`) + `tailwind.config.js` |
-| App state + localStorage persistence | `src/store/AppStore.tsx` |
-| PWA icons | `scripts/make-icons.mjs` → `public/icons/` (run `node scripts/make-icons.mjs`) |
+| All demo data: drops, places (OpenStreetMap coordinates), people, forum posts, class schedules, hashtags, emergency numbers | `src/data/mock.ts` |
+| Duke Dog's conversation and suggestions | `src/lib/duke.ts` |
+| App name and demo alert drop | `src/config.ts` (also `index.html` and `public/manifest.json`) |
+| Logo | `public/logo.png` (the header falls back to a wordmark if it's missing) |
+| Colors and dark mode | `src/index.css` + `tailwind.config.js` |
+| App state and saving | `src/store/AppStore.tsx` |
 
-Quest start times are computed relative to the moment the app loads (some within the hour, some tonight, some this weekend), so countdowns always look live.
+Emergency numbers come from jmu.edu: JMU Police 540-568-6911 (non-emergency 540-568-6913) and the Counseling Center 540-568-6552.
 
-## Demo script
+## Notes
 
-1. **Onboarding:** Get started → Log in with JMU → pick interests → pick comfort level.
-2. **Quests feed:** try the time filters and tag chips. Join a quest and watch "spots left" drop.
-3. **Quest drop:** wait 20 seconds on the feed, or **tap the app name 3 times**. Join from the banner to go straight to the Cookout run.
-4. **Quest detail:** chat with the group, use Share (copies time and location), then **Check in**: confirm location → "Is this the event?" → take or upload a group photo → the stamp lands in your Passport.
-5. **Check-in tab:** pick a mood. 4–5 shows a streak celebration, 3 suggests a chill quest, 1–2 shows a gentle card with a link to talk to someone.
-6. **Host:** Profile → Host (or the Host button on the feed). Fill in the questionnaire, then create a quest. It shows up in the feed right away. Open quests need at least 3 people.
-7. **Profile → Demo tools:** trigger a quest drop, simulate 3 host reports (posting paused), toggle dark mode, or **Reset demo**.
-
-## Project structure
-
-```
-src/
-  components/   QuestCard, TagChip, LevelBadge, CountdownPill, Stamp, NotificationBanner,
-                TabBar, TopBar, PixelScene, Sheet, Toast, Avatar, Badges, Toggle, Icon
-  pages/        Welcome, Feed, QuestDetail, Host, Forum, ForumPost, Checkin,
-                Passport, Crew, Emergency, Profile
-  data/mock.ts  all fake data
-  store/        app state (React context + localStorage)
-  lib/          time helpers, image downscaling, useNow hook
-public/         manifest.json, sw.js, icons
-```
-
-## Privacy notes
-
-Daily check-in answers and journal notes are saved only in this browser's localStorage. Photos are downscaled before they're saved. **Reset demo** clears everything.
+Everything is saved in the browser's localStorage. Accounts, drops and chats are shared between tabs on the same device but not across phones. Syncing across phones would need a small backend; that's the next step after the demo. Map tiles come from OpenStreetMap.

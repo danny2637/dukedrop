@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
-import { personById } from '../data/mock';
 import { timeAgo } from '../lib/time';
 import { PageHeader } from '../components/PageHeader';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
-import { useForumPosts, UpvoteButton } from './Forum';
 
 export default function ForumPostPage() {
   const { id } = useParams();
-  const posts = useForumPosts();
-  const { addReply } = useStore();
+  const { posts, addReply, personById, me } = useStore();
   const [text, setText] = useState('');
   const post = posts.find((p) => p.id === id);
   if (!post) {
@@ -22,19 +19,16 @@ export default function ForumPostPage() {
       </div>
     );
   }
-  const author = post.authorId === 'me' ? 'You' : personById(post.authorId)?.name;
+  const name = (pid: string) => (pid === me ? 'You' : personById(pid)?.name);
   return (
     <div>
       <PageHeader title="Question" back />
       <article className="card mx-5 p-4">
-        <div className="flex gap-3">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-extrabold leading-snug">{post.title}</h1>
-            <p className="mt-1 text-xs font-bold text-muted">{author} · {timeAgo(post.at)}</p>
-          </div>
-          <UpvoteButton post={post} />
+        <div className="flex items-center gap-2 text-xs font-bold text-muted">
+          <Avatar id={post.authorId} size={28} ring={false} /> {name(post.authorId)} · {timeAgo(post.at)}
         </div>
-        {post.body && <p className="mt-3 leading-relaxed">{post.body}</p>}
+        <h1 className="mt-2 text-xl font-extrabold leading-snug">{post.title}</h1>
+        {post.body && <p className="mt-2 leading-relaxed">{post.body}</p>}
         <div className="mt-3 flex flex-wrap gap-2">{post.tags.map((t) => <span key={t} className="text-sm font-bold text-primary">#{t}</span>)}</div>
       </article>
 
@@ -43,23 +37,16 @@ export default function ForumPostPage() {
         {post.replies.map((r) => (
           <li key={r.id} className="flex gap-3">
             <Avatar id={r.authorId} size={36} ring={false} />
-            <div className={`flex-1 rounded-2xl rounded-tl-md p-3 ${r.authorId === 'me' ? 'bg-lav/40' : 'bg-surface shadow-card'}`}>
-              <p className="text-xs font-extrabold">{r.authorId === 'me' ? 'You' : personById(r.authorId)?.name} <span className="font-bold text-muted">· {timeAgo(r.at)}</span></p>
+            <div className={`flex-1 rounded-2xl rounded-tl-md p-3 ${r.authorId === me ? 'bg-lav/40' : 'bg-surface shadow-card'}`}>
+              <p className="text-xs font-extrabold">{name(r.authorId)} <span className="font-bold text-muted">· {timeAgo(r.at)}</span></p>
               <p className="mt-1 text-sm">{r.text}</p>
             </div>
           </li>
         ))}
+        {post.replies.length === 0 && <li className="text-sm text-muted">No replies yet. Be the first to help out.</li>}
       </ul>
 
-      <form
-        className="sticky bottom-28 mx-5 mt-5 flex gap-2 rounded-full bg-bg/90 p-1 backdrop-blur"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!text.trim()) return;
-          addReply(post.id, text.trim());
-          setText('');
-        }}
-      >
+      <form className="sticky bottom-28 mx-5 mt-5 flex gap-2 rounded-full bg-bg/90 p-1 backdrop-blur" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; addReply(post.id, text.trim()); setText(''); }}>
         <label htmlFor="reply" className="sr-only">Write a reply</label>
         <input id="reply" className="input !rounded-full" placeholder="Write a reply…" value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn-primary !h-11 !w-11 shrink-0 !px-0" aria-label="Send reply" disabled={!text.trim()}><Icon name="send" size={18} /></button>

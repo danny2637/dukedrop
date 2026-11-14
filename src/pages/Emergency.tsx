@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
 
 export default function Emergency() {
-  const { quests, addReport } = useStore();
+  const { drops, addReport } = useStore();
   const toast = useToast();
   const [params] = useSearchParams();
   const [target, setTarget] = useState(params.get('report') ?? '');
@@ -31,7 +31,7 @@ export default function Emergency() {
         {EMERGENCY_CONTACTS.map((c) => (
           <li key={c.id}>
             <a href={`tel:${c.phone.replace(/[^\d+]/g, '')}`} aria-label={`Call ${c.label}, ${c.phone}`} className="card flex min-h-[64px] items-center gap-4 p-4 transition active:scale-[.98]">
-              <span aria-hidden className="text-2xl">{c.icon}</span>
+              <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface2 text-primary"><Icon name={c.id === 'counseling' || c.id === 'lifeline' ? 'heart' : 'shield'} size={22} /></span>
               <span className="flex-1">
                 <span className="block font-extrabold">{c.label}</span>
                 <span className="block text-sm text-muted">{c.sub} · {c.phone}</span>
@@ -62,7 +62,7 @@ export default function Emergency() {
       <h2 className="section-title px-5 pb-2 pt-6" id="report">Report a quest or user</h2>
       {sent ? (
         <div className="card mx-5 p-5 text-center" role="status">
-          <p className="text-4xl" aria-hidden>🛡️</p>
+          <Icon name="shield" size={36} className="mx-auto text-primary" />
           <p className="mt-2 font-extrabold">Report received. Thank you.</p>
           <p className="text-sm text-muted">Our safety team reviews every report. If you’re in danger, call 911.</p>
           <button className="btn-ghost mt-4" onClick={() => { setSent(false); setDetails(''); setTarget(''); }}>Send another</button>
@@ -76,13 +76,13 @@ export default function Emergency() {
             if (!target.trim()) return;
             addReport({ target: target.trim(), reason, details: details.trim() });
             setSent(true);
-            toast('Report sent', '🛡️');
+            toast('Report sent');
           }}
         >
           <div>
             <label htmlFor="r-target" className="label">Which quest or person?</label>
             <input id="r-target" list="quest-names" className="input" placeholder="Quest title or name" value={target} onChange={(e) => setTarget(e.target.value)} />
-            <datalist id="quest-names">{quests.map((q) => <option key={q.id} value={q.title} />)}</datalist>
+            <datalist id="quest-names">{drops.map((d) => <option key={d.id} value={d.title} />)}</datalist>
           </div>
           <div>
             <label htmlFor="r-reason" className="label">What happened?</label>

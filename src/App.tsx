@@ -1,28 +1,31 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useStore } from './store/AppStore';
+import { dayKey } from './lib/time';
 import { TopBar } from './components/TopBar';
 import { TabBar } from './components/TabBar';
 import { NotificationBanner } from './components/NotificationBanner';
+import { MorningPopup } from './components/MorningPopup';
 import Welcome from './pages/Welcome';
 import Feed from './pages/Feed';
-import QuestDetail from './pages/QuestDetail';
+import DropDetail from './pages/DropDetail';
 import Host from './pages/Host';
 import Forum from './pages/Forum';
 import ForumPostPage from './pages/ForumPost';
-import Checkin from './pages/Checkin';
-import Passport from './pages/Passport';
-import Crew from './pages/Crew';
-import Emergency from './pages/Emergency';
+import Duke from './pages/Duke';
 import Profile from './pages/Profile';
+import Settings from './pages/Settings';
+import Emergency from './pages/Emergency';
 
 function Shell() {
-  const { state } = useStore();
+  const { account, priv } = useStore();
   const loc = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [loc.pathname]);
-  if (!state.user.onboarded) return <Navigate to="/welcome" replace />;
+  if (!account) return <Navigate to="/welcome" replace />;
+  const today = dayKey();
+  const showMorning = !priv.checkins[today] && priv.popupDay !== today && loc.pathname !== '/duke';
   return (
     <div className="phone">
       <TopBar />
@@ -31,6 +34,7 @@ function Shell() {
       </main>
       <TabBar />
       <NotificationBanner />
+      {showMorning && <MorningPopup />}
     </div>
   );
 }
@@ -41,15 +45,15 @@ export default function App() {
       <Route path="/welcome" element={<Welcome />} />
       <Route element={<Shell />}>
         <Route path="/" element={<Feed />} />
-        <Route path="/quest/:id" element={<QuestDetail />} />
+        <Route path="/drop/:id" element={<DropDetail />} />
         <Route path="/host" element={<Host />} />
         <Route path="/forum" element={<Forum />} />
         <Route path="/forum/:id" element={<ForumPostPage />} />
-        <Route path="/checkin" element={<Checkin />} />
-        <Route path="/passport" element={<Passport />} />
-        <Route path="/crew" element={<Crew />} />
-        <Route path="/emergency" element={<Emergency />} />
+        <Route path="/duke" element={<Duke />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/emergency" element={<Emergency />} />
+        <Route path="/quest/:id" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

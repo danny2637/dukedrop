@@ -25,6 +25,7 @@ export default {
       fontFamily: {
         sans: ['Nunito', 'ui-rounded', 'system-ui', 'sans-serif'],
         pixel: ['"Pixelify Sans"', 'Nunito', 'monospace'],
+        display: ['Fredoka', 'Nunito', 'sans-serif'],
       },
       borderRadius: { '2xl': '1.25rem', '3xl': '1.75rem' },
       boxShadow: {

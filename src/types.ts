@@ -1,52 +1,46 @@
-export type Level = 'Chill' | 'Social' | 'Bold';
-export type QuestKind = 'Open' | 'Crew';
+export type Vibe = 'Going out' | 'Relaxing' | 'Studying';
 
+export interface Place {
+  name: string;
+  address?: string;
+  lat: number;
+  lng: number;
+}
+
+/** Any person shown in the app: seeded demo people and real signed-up accounts. */
 export interface Person {
   id: string;
   name: string;
   year: string;
   major: string;
   verified?: boolean;
-  color: string; // avatar background
-  emoji?: string;
+  color: string;
+  pfp?: string; // small data URL
+  bio?: string;
 }
 
-export interface Quest {
+export interface Drop {
   id: string;
   title: string;
   description: string;
-  emoji: string; // used by the generated cover art
-  art: [string, string]; // cover gradient
-  image?: string; // optional uploaded data URL (host-created quests)
+  category: string;
   hostId: string;
-  location: string;
-  address?: string;
+  coHostIds: string[];
+  place: Place;
   start: number; // epoch ms
   durationMin: number;
   capacity: number;
-  memberIds: string[]; // excluding the current user
-  level: Level;
-  kind: QuestKind;
+  memberIds: string[]; // seeded demo members (real users join via the shared store)
+  vibe: Vibe;
   tags: string[];
-  official?: boolean;
-  custom?: boolean;
+  image?: string;
+  createdAt?: number;
 }
 
 export interface ChatMessage {
   id: string;
-  authorId: string; // 'me' for the current user
+  authorId: string;
   text: string;
-  at: number;
-}
-
-export interface Stamp {
-  id: string;
-  questId: string;
-  title: string;
-  emoji: string;
-  art: [string, string];
-  photo?: string; // data URL
-  tags: string[];
   at: number;
 }
 
@@ -63,16 +57,18 @@ export interface ForumPost {
   title: string;
   body: string;
   tags: string[];
-  upvotes: number;
   at: number;
   replies: ForumReply[];
 }
 
-export interface Suggestion {
-  id: string;
-  idea: string;
-  when: string;
-  at: number;
+export interface ClassMeeting {
+  code: string;
+  title: string;
+  days: number[]; // 0 Sun .. 6 Sat
+  start: string; // "10:20"
+  end: string;
+  building: string;
+  room: string;
 }
 
 export interface Report {
@@ -81,4 +77,14 @@ export interface Report {
   reason: string;
   details: string;
   at: number;
+}
+
+export interface DukeMessage {
+  id: string;
+  from: 'duke' | 'me';
+  text: string;
+  at: number;
+  quick?: string[];
+  widget?: 'mood' | 'counseling';
+  dropIds?: string[];
 }

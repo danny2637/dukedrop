@@ -1,111 +1,108 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
-import { SEED_POSTS, personById } from '../data/mock';
+import { ALL_TAGS } from '../data/mock';
 import { timeAgo } from '../lib/time';
-import type { ForumPost } from '../types';
-import { PageHeader } from '../components/PageHeader';
 import { Sheet } from '../components/Sheet';
+import { TagChip } from '../components/TagChip';
+import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
 
-/** Merge seed posts with user posts + replies + upvotes from local state. */
-export function useForumPosts() {
-  const { state } = useStore();
-  return useMemo(
-    () =>
-      [...state.posts, ...SEED_POSTS]
-        .filter((p) => !state.blocked.includes(p.authorId))
-        .map((p) => ({
-          ...p,
-          replies: [...p.replies, ...(state.replies[p.id] ?? [])].filter((r) => !state.blocked.includes(r.authorId)),
-          upvotes: p.authorId === 'me' ? (state.upvoted.includes(p.id) ? 1 : 0) : p.upvotes + (state.upvoted.includes(p.id) ? 1 : 0),
-        })),
-    [state.posts, state.replies, state.upvoted, state.blocked],
-  );
-}
-
-export function UpvoteButton({ post }: { post: ForumPost }) {
-  const { state, toggleUpvote } = useStore();
-  const on = state.upvoted.includes(post.id);
-  return (
-    <button
-      onClick={(e) => {
-        e.preventDefault();
-        toggleUpvote(post.id);
-      }}
-      aria-pressed={on}
-      aria-label={`Upvote, ${post.upvotes} votes`}
-      className={`flex min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-2xl px-2 font-extrabold transition active:scale-95 ${on ? 'bg-primary text-onprimary' : 'bg-surface2 text-ink'}`}
-    >
-      <Icon name="up" size={18} strokeWidth={2.6} />
-      <span className="text-sm tabular-nums">{post.upvotes}</span>
-    </button>
-  );
-}
+const SORTS = ['Newest', 'Most replies', 'Unanswered'] as const;
+type Sort = (typeof SORTS)[number];
+const WINDOWS = [
+  { id: 'all', label: 'Any time', ms: Infinity },
+  { id: 'day', label: 'Today', ms: 86400000 },
+  { id: 'week', label: 'This week', ms: 7 * 86400000 },
+];
 
 export default function Forum() {
-  const posts = useForumPosts();
+  const { posts, personById, me } = useStore();
   const [q, setQ] = useState('');
-  const [tag, setTag] = useState<string | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
+  const [sort, setSort] = useState<Sort>('Newest');
+  const [win, setWin] = useState('all');
+  const [mineOnly, setMineOnly] = useState(false);
   const [open, setOpen] = useState(false);
-  const allTags = Array.from(new Set(posts.flatMap((p) => p.tags)));
+
+  const usedTags = Array.from(new Set(posts.flatMap((p) => p.tags)));
+  const tagOptions = [...usedTags, ...ALL_TAGS.filter((t) => !usedTags.includes(t))];
   const query = q.trim().toLowerCase().replace(/^#/, '');
+  const maxAge = WINDOWS.find((w) => w.id === win)!.ms;
   const shown = posts
-    .filter((p) => !tag || p.tags.includes(tag))
+    .filter((p) => !tags.length || p.tags.some((t) => tags.includes(t)))
     .filter((p) => !query || p.title.toLowerCase().includes(query) || p.body.toLowerCase().includes(query) || p.tags.some((t) => t.includes(query)))
-    .sort((a, b) => b.upvotes - a.upvotes || b.at - a.at);
+    .filter((p) => Date.now() - p.at <= maxAge)
+    .filter((p) => !mineOnly || p.authorId === me)
+    .filter((p) => sort !== 'Unanswered' || p.replies.length === 0)
+    .sort((a, b) => (sort === 'Most replies' ? b.replies.length - a.replies.length || b.at - a.at : b.at - a.at));
 
   return (
     <div>
-      <PageHeader title="Forum" sub="Ask other Dukes anything" />
-      <div className="px-5">
-        <label htmlFor="forum-search" className="sr-only">Search questions</label>
-        <div className="relative">
-          <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-          <input id="forum-search" type="search" className="input !rounded-full pl-11" placeholder="Search questions or #tags" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="flex items-center gap-3 px-5 pb-3 pt-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-extrabold">Forum</h1>
+          <p className="text-sm text-muted">Ask other Dukes anything</p>
         </div>
-      </div>
-      <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 py-3" aria-label="Filter by hashtag">
-        <button onClick={() => setTag(null)} aria-pressed={!tag} className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-bold ${!tag ? 'bg-primary text-onprimary' : 'border border-line bg-surface'}`}>All</button>
-        {allTags.map((t) => (
-          <button key={t} onClick={() => setTag(tag === t ? null : t)} aria-pressed={tag === t} className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-bold ${tag === t ? 'bg-primary text-onprimary' : 'border border-line bg-surface'}`}>
-            #{t}
-          </button>
-        ))}
+        <button onClick={() => setOpen(true)} className="btn-primary shrink-0 !px-4 text-sm"><Icon name="pencil" size={16} /> Ask</button>
       </div>
 
-      <ul className="space-y-3 px-5">
+      <div className="sticky top-[58px] z-20 space-y-2 bg-bg/90 pb-2 pt-1 backdrop-blur">
+        <div className="relative px-5">
+          <Icon name="search" size={18} className="absolute left-9 top-1/2 -translate-y-1/2 text-muted" />
+          <label htmlFor="forum-search" className="sr-only">Search questions</label>
+          <input id="forum-search" type="search" className="input !rounded-full pl-11" placeholder="Search questions or #tags" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-5" aria-label="Sort and filter">
+          {SORTS.map((s) => <Chip key={s} on={sort === s} onClick={() => setSort(s)}>{s}</Chip>)}
+          <span className="w-px shrink-0 bg-line" aria-hidden />
+          {WINDOWS.map((w) => <Chip key={w.id} on={win === w.id} onClick={() => setWin(w.id)}>{w.label}</Chip>)}
+          <Chip on={mineOnly} onClick={() => setMineOnly(!mineOnly)}>My posts</Chip>
+        </div>
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-5" aria-label="Filter by hashtag">
+          <TagChip tag="all" label="All tags" selected={!tags.length} onClick={() => setTags([])} />
+          {tagOptions.map((t) => <TagChip key={t} tag={t} selected={tags.includes(t)} onClick={() => setTags((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]))} />)}
+        </div>
+      </div>
+
+      <ul className="space-y-3 px-5 pt-2">
         {shown.map((p) => (
           <li key={p.id}>
-            <Link to={`/forum/${p.id}`} className="card flex gap-3 p-4">
-              <UpvoteButton post={p} />
-              <div className="min-w-0 flex-1">
-                <h2 className="font-extrabold leading-snug">{p.title}</h2>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{p.body}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-muted">
-                  {p.tags.map((t) => <span key={t} className="text-primary">#{t}</span>)}
-                  <span className="flex items-center gap-1"><Icon name="forum" size={14} />{p.replies.length} {p.replies.length === 1 ? 'reply' : 'replies'}</span>
-                  <span>{p.authorId === 'me' ? 'You' : personById(p.authorId)?.name} · {timeAgo(p.at)}</span>
-                </div>
+            <Link to={`/forum/${p.id}`} className="card block p-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-muted">
+                <Avatar id={p.authorId} size={24} ring={false} />
+                <span>{p.authorId === me ? 'You' : personById(p.authorId)?.name}</span>
+                <span>· {timeAgo(p.at)}</span>
+              </div>
+              <h2 className="mt-2 font-extrabold leading-snug">{p.title}</h2>
+              {p.body && <p className="mt-1 line-clamp-2 text-sm text-muted">{p.body}</p>}
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold">
+                {p.tags.map((t) => <span key={t} className="text-primary">#{t}</span>)}
+                <span className="ml-auto flex items-center gap-1 text-muted"><Icon name="forum" size={14} />{p.replies.length ? `${p.replies.length} ${p.replies.length === 1 ? 'reply' : 'replies'}` : 'No replies yet'}</span>
               </div>
             </Link>
           </li>
         ))}
         {shown.length === 0 && (
           <li className="card p-8 text-center">
-            <p className="text-4xl" aria-hidden>🔎</p>
+            <Icon name="search" size={32} className="mx-auto text-muted" />
             <p className="mt-2 font-extrabold">No questions found</p>
-            <p className="text-sm text-muted">Be the first to ask!</p>
+            <button className="btn-primary mt-3" onClick={() => setOpen(true)}>Ask one</button>
           </li>
         )}
       </ul>
 
-      <button onClick={() => setOpen(true)} className="btn-primary fixed bottom-28 right-[max(1.25rem,calc(50vw-215px+1.25rem))] z-30 !min-h-[52px] shadow-xl">
-        <Icon name="pencil" size={18} /> Ask a question
-      </button>
       <Composer open={open} onClose={() => setOpen(false)} />
     </div>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} aria-pressed={on} className={`min-h-[36px] shrink-0 rounded-full px-3.5 text-sm font-bold ${on ? 'bg-ink text-bg' : 'border border-line bg-surface text-ink'}`}>
+      {children}
+    </button>
   );
 }
 
@@ -115,7 +112,7 @@ function Composer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [tags, setTags] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   return (
     <Sheet open={open} onClose={onClose} title="Ask a question">
       <form
@@ -123,11 +120,11 @@ function Composer({ open, onClose }: { open: boolean; onClose: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!title.trim()) return;
-          const parsed = Array.from(new Set((tags + ' ' + title + ' ' + body).match(/#[\w-]+/g)?.map((t) => t.slice(1).toLowerCase()) ?? []));
-          const id = addPost({ title: title.trim(), body: body.trim(), tags: parsed.length ? parsed : ['general'] });
-          setTitle(''); setBody(''); setTags('');
+          const typed = Array.from(new Set(`${title} ${body}`.match(/#[\w-]+/g)?.map((t) => t.slice(1).toLowerCase()) ?? []));
+          const id = addPost({ title: title.trim(), body: body.trim(), tags: Array.from(new Set([...tags, ...typed])).slice(0, 6) });
+          setTitle(''); setBody(''); setTags([]);
           onClose();
-          toast('Question posted', '💬');
+          toast('Question posted');
           nav(`/forum/${id}`);
         }}
       >
@@ -140,8 +137,8 @@ function Composer({ open, onClose }: { open: boolean; onClose: () => void }) {
           <textarea id="q-body" className="input min-h-[90px]" value={body} onChange={(e) => setBody(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="q-tags" className="label">Hashtags</label>
-          <input id="q-tags" className="input" placeholder="#food #firstyear" value={tags} onChange={(e) => setTags(e.target.value)} />
+          <span className="label">Hashtags</span>
+          <div className="flex flex-wrap gap-2">{ALL_TAGS.map((t) => <TagChip key={t} tag={t} selected={tags.includes(t)} onClick={() => setTags((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t].slice(0, 6)))} />)}</div>
         </div>
         <button className="btn-primary w-full" disabled={!title.trim()}>Post question</button>
       </form>
