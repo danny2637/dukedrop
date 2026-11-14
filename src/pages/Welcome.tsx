@@ -44,7 +44,8 @@ export default function Welcome() {
   const toggle = <K extends 'interests' | 'vibes' | 'goals'>(k: K, v: string) =>
     setF((s) => ({ ...s, [k]: (s[k] as string[]).includes(v) ? (s[k] as string[]).filter((x) => x !== v) : [...(s[k] as string[]), v] }));
 
-  if (account) return <Navigate to="/" replace />;
+  // Signing in (new account or "Continue as") lands on Duke, where the daily check-in starts.
+  if (account) return <Navigate to="/duke" replace />;
 
   const emailOk = /^[a-z0-9._-]+@(dukes\.)?jmu\.edu$/i.test(f.email.trim());
   const existing = Object.values(state.accounts);

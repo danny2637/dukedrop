@@ -111,7 +111,7 @@ export default function Settings() {
             <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-line p-2.5">
               <Avatar id={a.id} size={40} ring={false} link={false} />
               <span className="min-w-0 flex-1"><span className="block truncate font-extrabold">{a.firstName} {a.lastName}</span><span className="block truncate text-xs text-muted">{a.email}</span></span>
-              <button className="btn-primary !min-h-[40px] !px-3 text-sm" onClick={() => { switchAccount(a.id); nav('/'); toast(`Switched to ${a.firstName}`); }}>Switch</button>
+              <button className="btn-primary !min-h-[40px] !px-3 text-sm" onClick={() => { switchAccount(a.id); nav('/duke'); toast(`Switched to ${a.firstName}`); }}>Switch</button>
               <button className="icon-btn !h-10 !w-10" aria-label={`Remove ${a.firstName} from this device`} onClick={() => removeAccount(a.id)}><Icon name="x" size={16} /></button>
             </li>
           ))}
