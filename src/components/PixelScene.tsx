@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { DukeHead, DukeSvgSprite, type DukeAnim } from './DukeSprite';
 
 /** Rows of a pixel sprite. Each char maps to a palette color; '.' is transparent. */
 function Sprite({ rows, palette, x, y, px = 1 }: { rows: string[]; palette: Record<string, string>; x: number; y: number; px?: number }) {
@@ -16,37 +17,11 @@ function Sprite({ rows, palette, x, y, px = 1 }: { rows: string[]; palette: Reco
   return <g>{rects}</g>;
 }
 
-// Duke Dog: a crowned bulldog lounging on a blanket.
-const DUKE = [
-  '...................y...y...y........',
-  '...................yy.yyy.yy........',
-  '...................yyyyryyyy........',
-  '...................ooooooooo........',
-  '.................kkkkkkkkkkkkk......',
-  '..............kddkgggggggggggkddk...',
-  '.............kdddkgggwwgwwgggkdddk..',
-  '.............kddkggkkgggggkkggkddk..',
-  '..............kgggehgggggggehgggk...',
-  '...kkkkkkkkkkkkgggeegggggggeegggk...',
-  '..kgggggggggggkggwwwwwwwwwwwwwggk...',
-  '.kgggddgggggggkgwwwwwnnnnnwwwwwgk...',
-  '.kggdddgggggggkwwwwwwwnnnwwwwwwwk...',
-  'kgggddggggggggkwwkwwwwwkwwwwwkwwk...',
-  'kggggggggwwwwwkwwwkkkkkpkkkkkwwwk...',
-  'kgwwwgggwwwwkk.kuuuuuuuyuuuuuuuk....',
-  'kgwwwkkkwwwwkk.kwwwwk.....kwwwwk....',
-  '.kkkk.kkkkkk....kkkk.......kkkk.....',
-];
-const DUKE_PAL = { k: '#3B2F45', g: '#B9B4C4', d: '#8E879C', w: '#F6F2F7', n: '#2D2433', e: '#2D2433', h: '#FFFFFF', p: '#E7A3B6', y: '#F2C14E', o: '#C8932A', r: '#9B5DE5', u: '#6B3FA0' };
-
-/** Just Duke's head, used as the chat avatar. */
+/** Duke's head, used as the chat avatar. */
 export function DukeAvatar({ size = 36 }: { size?: number }) {
-  const head = DUKE.slice(0, 16).map((r) => r.slice(13, 34));
   return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-lav/50 ring-2 ring-surface" style={{ width: size, height: size }}>
-      <svg aria-label="Duke Dog" role="img" viewBox="-2 -1 25 19" width={size * 0.82} height={size * 0.82} className="pixel">
-        <Sprite rows={head} palette={DUKE_PAL} x={0} y={0} />
-      </svg>
+    <span role="img" aria-label="Duke Dog" className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-lav/50 ring-2 ring-surface" style={{ width: size, height: size }}>
+      <DukeHead size={size * 0.92} />
     </span>
   );
 }
@@ -55,7 +30,7 @@ const LAMP = ['...kkkkk...', '..kyyyyyk..', '.kyyyyyyyk.', '.kyyyyyyyk.', '..kkk
 const LAMP_PAL = { k: '#4A3640', y: '#F7D48A', b: '#8A6248' };
 
 /** The cozy pixel room with Duke Dog. `children` overlays the scene (e.g. a speech bubble). */
-export function PixelScene({ children, height = 250 }: { children?: ReactNode; height?: number }) {
+export function PixelScene({ children, height = 250, anim = 'idle', onDukeTap }: { children?: ReactNode; height?: number; anim?: DukeAnim; onDukeTap?: () => void }) {
   return (
     <div className="relative overflow-hidden" style={{ height }}>
       <svg aria-hidden className="pixel absolute inset-0 h-full w-full" viewBox="0 0 200 125" preserveAspectRatio="xMidYMax slice">
@@ -115,13 +90,14 @@ export function PixelScene({ children, height = 250 }: { children?: ReactNode; h
           {[58, 66, 74, 82, 90, 98, 106, 114, 122, 130].map((x) => <rect key={x} x={x} y="100" width="2" height="7" fill="#6B3FA0" />)}
           <rect x="56" y="103" width="82" height="1" fill="#E3C46A" />
         </g>
-        <g className="animate-floaty" style={{ transformOrigin: '96px 100px', animationDuration: '4s' }}>
-          <Sprite rows={DUKE} palette={DUKE_PAL} x={66} y={73} px={1.6} />
-        </g>
+        <DukeSvgSprite anim={anim} x={72} y={56} width={48} />
         <g fill="#FBF4EE"><rect x="144" y="95" width="9" height="8" /><rect x="153" y="97" width="2" height="4" /></g>
         <rect x="146" y="97" width="4" height="3" fill="#9C7BA8" />
         <g fill="#FFFFFF" opacity=".8" className="animate-twinkle"><rect x="146" y="89" width="1" height="3" /><rect x="148" y="86" width="1" height="3" /><rect x="150" y="90" width="1" height="3" /></g>
       </svg>
+      {onDukeTap && (
+        <button type="button" aria-label="Pet Duke" onClick={onDukeTap} className="absolute bottom-[8%] left-1/2 h-[45%] w-[28%] -translate-x-[54%] rounded-full" />
+      )}
       {children}
     </div>
   );
