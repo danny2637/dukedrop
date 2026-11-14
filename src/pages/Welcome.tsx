@@ -97,7 +97,7 @@ export default function Welcome() {
         {step === 0 && (
           <>
             <div className="-mx-5">
-              <PixelScene height={340} dukeSize={320} anim="happy">
+              <PixelScene height={290} dukeSize={250} anim="happy">
                 <div className="absolute left-1/2 top-10 -translate-x-1/2">
                   <SpeechBubble className="text-lg">Scanned at FROG week?<br />Let’s go!</SpeechBubble>
                 </div>
