@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
 import { SEED_DROPS, SEED_MESSAGES } from '../data/mock';
 import { MIN, formatStart, timeAgo } from '../lib/time';
-import { classConflict } from '../lib/duke';
+import { classConflict, fmtClock } from '../lib/duke';
 import { useNow } from '../lib/useNow';
 import { fileToDataUrl } from '../lib/image';
 import type { ChatMessage, Drop } from '../types';
@@ -79,7 +79,7 @@ export default function DropDetail() {
         </div>
 
         {flagged && <div role="status" className="card border-l-4 border-gold p-4 text-sm"><b>Thanks, we’ll review this.</b> You flagged this drop as not matching its description.</div>}
-        {conflict && <div className="rounded-2xl bg-gold/15 p-3 text-sm font-bold text-[#8A5A12] dark:text-gold">Heads up: this overlaps your {conflict.code} class ({conflict.building}).</div>}
+        {conflict && <div className="rounded-2xl bg-gold/15 p-3 text-sm font-bold text-[#8A5A12] dark:text-gold">Heads up: this overlaps your {conflict.code} class ({fmtClock(conflict.start)}–{fmtClock(conflict.end)}).</div>}
 
         <dl className="card grid grid-cols-2 gap-3 p-4 text-sm">
           <Info icon="clock" label="When" value={formatStart(d.start)} />

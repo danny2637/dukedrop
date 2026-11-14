@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
-import { ALL_TAGS, GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS, housingLabel, scheduleFor } from '../data/mock';
+import { ALL_TAGS, GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS, housingLabel } from '../data/mock';
+import { ClassEditor } from '../components/ClassEditor';
 import { TagAdder } from '../components/TagAdder';
 import { BANNER_DROP } from '../config';
 import type { Vibe } from '../types';
@@ -19,6 +20,13 @@ export default function Settings() {
   const nav = useNavigate();
   const [confirmReset, setConfirmReset] = useState(false);
   const [showTags, setShowTags] = useState(false);
+  const loc = useLocation();
+  // "Edit" on the Profile classes card links to /settings#classes.
+  useEffect(() => {
+    if (loc.hash !== '#classes') return;
+    const t = window.setTimeout(() => { const el = document.getElementById('classes'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 140); }, 350);
+    return () => window.clearTimeout(t);
+  }, [loc.hash]);
   if (!account) return null;
   const others = Object.values(state.accounts).filter((a) => a.id !== account.id);
   const toggleIn = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -40,9 +48,13 @@ export default function Settings() {
             <Field id="mj" label="Major"><select id="mj" className="input" value={account.major} onChange={(e) => updateAccount({ major: e.target.value })}>{(MAJORS.includes(account.major) ? MAJORS : [account.major, ...MAJORS]).map((m) => <option key={m}>{m}</option>)}</select></Field>
           </div>
           <Field id="hs" label="Housing"><select id="hs" className="input" value={housingLabel(account.housing)} onChange={(e) => updateAccount({ housing: e.target.value })}>{HOUSING.map((h) => <option key={h}>{h}</option>)}</select></Field>
-          <button className="btn-ghost w-full" onClick={() => { updateAccount({ classes: scheduleFor(account.major), syncedAt: Date.now() }); toast('Classes synced from MyMadison'); }}>
-            <Icon name="refresh" size={18} /> Sync classes from MyMadison
-          </button>
+        </div>
+      </Section>
+
+      <Section title="Classes">
+        <div id="classes" className="scroll-mt-24">
+          <p className="mb-3 flex items-start gap-2 text-sm text-muted"><Icon name="lock" size={16} className="mt-0.5 shrink-0" /> Only you can see these. Duke uses them to plan around class.</p>
+          <ClassEditor value={account.classes} onChange={(classes) => updateAccount({ classes })} idPrefix="set" />
         </div>
       </Section>
 

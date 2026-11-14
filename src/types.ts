@@ -66,14 +66,17 @@ export interface ForumPost {
   replies: ForumReply[];
 }
 
+/** A class the student typed in themselves. Only code, days and times are required. */
 export interface ClassMeeting {
-  code: string;
-  title: string;
+  code: string; // "ASL 101"
   days: number[]; // 0 Sun .. 6 Sat
-  start: string; // "10:20"
+  start: string; // "14:00" (24h)
   end: string;
-  building: string;
-  room: string;
+  professor?: string;
+  // Older demo accounts may still have these from the old mock schedule.
+  title?: string;
+  building?: string;
+  room?: string;
 }
 
 export interface Report {

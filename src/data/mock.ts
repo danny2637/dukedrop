@@ -3,7 +3,7 @@
  * Drop start times are computed relative to "now" each time the app loads,
  * so countdowns always look live during a demo.
  */
-import type { ClassMeeting, Drop, ForumPost, Person, Place } from '../types';
+import type { Drop, ForumPost, Person, Place } from '../types';
 import { HOUR, MIN, DAY, tonightAt, weekendAt, todayAt } from '../lib/time';
 
 const NOW = Date.now();
@@ -435,22 +435,6 @@ export const SEED_MESSAGES: Record<string, { authorId: string; text: string; min
     { authorId: 'm1', text: 'Walking over with a friend, see you there!', minsAgo: 6 },
   ],
 };
-
-// ---------- MyMadison (mock) class schedules ----------
-const C = (code: string, title: string, days: number[], start: string, end: string, building: string, room: string): ClassMeeting => ({ code, title, days, start, end, building, room });
-const GENED = [C('WRTC 103', 'Critical Reading and Writing', [2, 4], '9:35', '10:50', 'Harrison Hall', '2105'), C('GHUM 200', 'Global Experience', [1, 3, 5], '11:30', '12:20', 'Wilson Hall', '1002')];
-const SCHEDULES: Record<string, ClassMeeting[]> = {
-  'Computer Science': [C('CS 345', 'Data Structures and Algorithms', [1, 3, 5], '10:20', '11:10', 'King Hall', '259'), C('MATH 227', 'Discrete Structures II', [2, 4], '11:20', '12:35', 'Roop Hall', '107'), C('CS 261', 'Computer Systems I', [2, 4], '14:20', '15:35', 'King Hall', '248'), GENED[1]],
-  Psychology: [C('PSYC 250', 'Research Methods', [1, 3, 5], '10:20', '11:10', 'Miller Hall', '1101'), C('PSYC 270', 'Abnormal Psychology', [2, 4], '12:45', '14:00', 'Miller Hall', '2125'), C('MATH 220', 'Elementary Statistics', [1, 3], '13:50', '15:05', 'Roop Hall', '103'), GENED[0]],
-  Nursing: [C('NSG 325', 'Adult Health I', [1, 3], '8:00', '10:30', 'Health and Behavioral Studies', '1104'), C('BIO 290', 'Human Anatomy', [2, 4], '11:20', '12:35', 'Bioscience', '1007'), C('NSG 330', 'Clinical Lab', [5], '13:00', '16:00', 'Health and Behavioral Studies', '2008')],
-  Biology: [C('BIO 250', 'Ecology and Evolution', [1, 3, 5], '9:10', '10:00', 'Bioscience', '2007'), C('CHEM 131', 'General Chemistry I', [2, 4], '9:35', '10:50', 'Physics and Chemistry', '1203'), C('BIO 250L', 'Ecology Lab', [3], '14:00', '16:50', 'Bioscience', '3016')],
-  'Business Management': [C('COB 300', 'Integrated Business', [1, 3], '12:40', '14:55', 'Hartman Hall', '1007'), C('ECON 201', 'Microeconomics', [2, 4], '9:35', '10:50', 'Zane Showker Hall', '107'), GENED[1]],
-  Music: [C('MUS 241', 'Music Theory III', [1, 3, 5], '9:10', '10:00', 'Music Building', '142'), C('MUAP 300', 'Guitar Ensemble', [2, 4], '16:00', '17:15', 'Forbes Center', 'Recital Hall'), GENED[0]],
-  Kinesiology: [C('KIN 302', 'Exercise Physiology', [2, 4], '9:35', '10:50', 'Godwin Hall', '338'), C('KIN 310', 'Biomechanics', [1, 3], '11:30', '12:45', 'Godwin Hall', '133'), GENED[1]],
-};
-export function scheduleFor(major: string): ClassMeeting[] {
-  return SCHEDULES[major] ?? [...GENED, C('MATH 220', 'Elementary Statistics', [1, 3], '13:50', '15:05', 'Roop Hall', '103'), C('ISAT 160', 'Intro to Problem Solving', [2, 4], '14:20', '15:35', 'ISAT/CS', '159')];
-}
 
 // ---------- Forum ----------
 export const SEED_POSTS: ForumPost[] = [

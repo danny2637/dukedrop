@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
-import { GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS, scheduleFor } from '../data/mock';
-import { fmtClock } from '../lib/duke';
+import { GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS } from '../data/mock';
+import type { ClassMeeting } from '../types';
+import { ClassEditor } from '../components/ClassEditor';
 import { fileToDataUrl } from '../lib/image';
 import type { Vibe } from '../types';
 import { PixelScene, SpeechBubble } from '../components/PixelScene';
@@ -12,7 +13,6 @@ import { Avatar } from '../components/Avatar';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const STEPS = 11;
 
 export default function Welcome() {
@@ -20,7 +20,6 @@ export default function Welcome() {
   const nav = useNavigate();
   const [step, setStep] = useState(0);
   const [verifying, setVerifying] = useState<'idle' | 'sending' | 'code' | 'checking' | 'done'>('idle');
-  const [syncing, setSyncing] = useState(true);
   const [f, setF] = useState({
     firstName: '',
     lastName: '',
@@ -39,17 +38,11 @@ export default function Welcome() {
     battery: '',
     freeTimes: [] as string[],
     goals: [] as string[],
+    classes: [] as ClassMeeting[],
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
   const toggle = <K extends 'interests' | 'vibes' | 'freeTimes' | 'goals'>(k: K, v: string) =>
     setF((s) => ({ ...s, [k]: (s[k] as string[]).includes(v) ? (s[k] as string[]).filter((x) => x !== v) : [...(s[k] as string[]), v] }));
-
-  useEffect(() => {
-    if (step !== 3) return;
-    setSyncing(true);
-    const t = window.setTimeout(() => setSyncing(false), 1400);
-    return () => window.clearTimeout(t);
-  }, [step]);
 
   if (account) return <Navigate to="/" replace />;
 
@@ -75,7 +68,7 @@ export default function Welcome() {
       freeTimes: f.freeTimes,
       goals: f.goals,
       battery: f.battery,
-      classes: scheduleFor(f.major),
+      classes: f.classes,
       syncedAt: Date.now(),
     });
     nav('/duke', { replace: true });
@@ -171,26 +164,14 @@ export default function Welcome() {
         )}
 
         {step === 3 && (
-          <Q title="Synced from MyMadison" sub="We pulled your class schedule so Duke can plan around it. Classes update automatically.">
-            {syncing ? (
-              <div className="card flex items-center gap-3 p-4"><span className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" /> Connecting to MyMadison…</div>
-            ) : (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <Select id="yr" label="Year" value={f.year} options={YEARS} onChange={(v) => set('year', v)} />
-                  <Select id="mj" label="Major" value={f.major} options={MAJORS} onChange={(v) => set('major', v)} />
-                </div>
-                <ul className="card divide-y divide-line">
-                  {scheduleFor(f.major).map((c) => (
-                    <li key={c.code} className="flex items-center justify-between gap-3 p-3 text-sm">
-                      <span><b>{c.code}</b> <span className="text-muted">{c.title}</span></span>
-                      <span className="shrink-0 text-right text-xs text-muted">{c.days.map((d) => DAY_NAMES[d]).join('/')}<br />{fmtClock(c.start)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {footer('Looks right', !syncing)}
+          <Q title="What are you taking?" sub="Add your classes so Duke can plan around them. Just the class number and time. We don’t connect to MyMadison.">
+            <div className="grid grid-cols-2 gap-3">
+              <Select id="yr" label="Year" value={f.year} options={YEARS} onChange={(v) => set('year', v)} />
+              <Select id="mj" label="Major" value={f.major} options={MAJORS} onChange={(v) => set('major', v)} />
+            </div>
+            <ClassEditor value={f.classes} onChange={(v) => set('classes', v)} idPrefix="ob" />
+            <p className="flex items-start gap-2 text-xs text-muted"><Icon name="lock" size={14} className="mt-0.5 shrink-0" /> Only you can see your classes. Other students never see them on your profile.</p>
+            {footer(f.classes.length ? 'Continue' : 'Skip for now', true)}
           </Q>
         )}
 

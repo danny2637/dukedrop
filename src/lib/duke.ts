@@ -1,6 +1,6 @@
 /**
  * Duke Dog: a scripted, personalized check-in buddy. No AI service; everything runs on-device.
- * It uses the student's name, MyMadison classes, interests, vibes and joined drops.
+ * It uses the student's name, the classes they added, interests, vibes and joined drops.
  */
 import type { ClassMeeting, Drop, DukeMessage, Vibe } from '../types';
 
@@ -108,9 +108,9 @@ export function advance(ctx: DukeCtx, flow: Flow, answer: string): { flow: Flow;
       if (today.length) {
         const first = today[0];
         const later = today.length > 1 ? ` and ${today.length - 1} more after that` : '';
-        return go('classes', [msg(`${react} MyMadison says you’ve got ${first.code} at ${fmtClock(first.start)} in ${first.building}${later}. How are you feeling about classes today?`, { quick: ['Ready for it', 'A little stressed', 'Totally swamped'] })]);
+        return go('classes', [msg(`${react} You’ve got ${first.code} at ${fmtClock(first.start)}${first.professor ? ` with ${first.professor}` : ''}${later}. How are you feeling about classes today?`, { quick: ['Ready for it', 'A little stressed', 'Totally swamped'] })]);
       }
-      return go('classes', [msg(`${react} No classes on your MyMadison schedule today. What’s the plan?`, { quick: ['Catching up on work', 'Want to get out', 'Just resting'] })]);
+      return go('classes', [msg(`${react} ${ctx.classes.length ? 'No classes today.' : 'You haven’t added your classes yet. You can add them in Settings so I can plan around them.'} What’s the plan?`, { quick: ['Catching up on work', 'Want to get out', 'Just resting'] })]);
     }
     case 'classes': {
       const stressed = /stress|swamp|work/i.test(answer);
@@ -184,8 +184,9 @@ export function respond(ctx: DukeCtx, text: string, inFlow = false): DukeMessage
   }
   if (has('class', 'schedule', 'today')) {
     const today = classesOn(ctx.classes, ctx.now);
-    if (!today.length) return [msg('You’ve got no classes today on MyMadison. Free day!')];
-    return [msg(`Here’s your day: ${today.map((c) => `${c.code} at ${fmtClock(c.start)} (${c.building} ${c.room})`).join(', ')}.`)];
+    if (!ctx.classes.length) return [msg('You haven’t added any classes yet. Add them in Settings and I’ll plan around them.')];
+    if (!today.length) return [msg('No classes today. Free day!')];
+    return [msg(`Here’s your day: ${today.map((c) => `${c.code} at ${fmtClock(c.start)}${c.professor ? ` with ${c.professor}` : ''}`).join(', ')}.`)];
   }
   if (has('bored', 'tonight', 'do something', 'plans', 'happening', 'weekend', 'fun')) {
     return [msg('Here’s what’s happening that fits you:', { dropIds: suggest(ctx, { vibe: has('chill', 'relax') ? 'Relaxing' : undefined, limit: 3 }) })];

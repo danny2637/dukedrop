@@ -1,13 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
-import { classesOn, fmtClock } from '../lib/duke';
+import { classesOn } from '../lib/duke';
+import { fmtClassTime } from '../lib/classes';
 import { fileToDataUrl } from '../lib/image';
-import { timeAgo } from '../lib/time';
 import { DropRow } from '../components/DropCard';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default function Profile() {
   const { account, updateAccount, drops, isJoined, me } = useStore();
@@ -57,25 +55,28 @@ export default function Profile() {
       <section className="mx-5" aria-labelledby="classes">
         <div className="mb-2 flex items-end justify-between">
           <h2 id="classes" className="section-title">Classes</h2>
-          <span className="flex items-center gap-1 text-xs font-bold text-muted"><Icon name="refresh" size={12} /> MyMadison · synced {timeAgo(account.syncedAt)}</span>
+          <Link to="/settings#classes" className="text-sm font-bold text-primary underline">Edit</Link>
         </div>
-        <ul className="card divide-y divide-line">
-          {account.classes.map((c) => {
-            const now = today.includes(c);
-            return (
-              <li key={c.code} className="flex items-center gap-3 p-3">
-                <span className={`h-10 w-1.5 rounded-full ${now ? 'bg-gold' : 'bg-lav'}`} aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-extrabold">{c.code}</span>
-                  <span className="block truncate text-sm text-ink/80">{c.title}</span>
-                  <span className="block truncate text-xs text-muted">{c.building} {c.room}</span>
-                </span>
-                <span className="shrink-0 text-right text-xs font-bold text-muted">{c.days.map((d) => DAY_NAMES[d]).join('/')}<br />{fmtClock(c.start)}–{fmtClock(c.end)}</span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-1.5 text-xs text-muted">Your schedule comes from MyMadison and can’t be edited here.</p>
+        {account.classes.length ? (
+          <ul className="card divide-y divide-line">
+            {account.classes.map((c) => {
+              const now = today.includes(c);
+              return (
+                <li key={c.code} className="flex items-center gap-3 p-3">
+                  <span className={`h-10 w-1.5 rounded-full ${now ? 'bg-gold' : 'bg-lav'}`} aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-extrabold">{c.code}{now && <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-[11px] text-[#8A5A12] dark:text-gold">Today</span>}</span>
+                    <span className="block text-sm text-muted">{fmtClassTime(c)}</span>
+                    {c.professor && <span className="block truncate text-xs text-muted">{c.professor}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="card p-4 text-sm text-muted">No classes added yet. <Link to="/settings#classes" className="font-bold text-primary underline">Add your classes</Link> so Duke can plan around them.</p>
+        )}
+        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted"><Icon name="lock" size={12} /> Only you can see your classes.</p>
       </section>
 
       <section className="mx-5" aria-labelledby="photos">
