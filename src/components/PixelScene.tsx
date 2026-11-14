@@ -17,7 +17,7 @@ export function PixelScene({ children, height = 250, anim = 'idle', onDukeTap }:
       <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 200 125" preserveAspectRatio="xMidYMax slice">
         {/* soft shadow so Duke doesn't float */}
         <ellipse cx="96" cy="105.5" rx="17" ry="2.6" fill="#000" opacity=".14" />
-        <DukeSvgSprite anim={anim} x={65} y={44} width={54} />
+        <DukeSvgSprite anim={anim} x={64} y={44} width={59} />
       </svg>
       {onDukeTap && (
         <button type="button" aria-label="Pet Duke" onClick={onDukeTap} className="absolute bottom-[8%] left-1/2 h-[45%] w-[28%] -translate-x-[54%] rounded-full" />
