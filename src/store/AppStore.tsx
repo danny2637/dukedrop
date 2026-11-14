@@ -209,6 +209,7 @@ function useStoreValue() {
     (): DukeCtx => ({
       firstName: account?.firstName ?? 'friend',
       year: account?.year ?? '',
+      major: account?.major,
       interests: account?.interests ?? [],
       vibes: account?.vibes ?? [],
       classes: account?.classes ?? [],
@@ -351,7 +352,7 @@ function useStoreValue() {
           const r = advance(ctx, flow, value ?? text);
           reply = r.messages;
           nextFlow = r.flow;
-          if (flow.step === 'mood') extra.checkins = { ...p.checkins, [dayKey()]: Number(value) };
+          if (r.mood !== undefined) extra.checkins = { ...p.checkins, [dayKey()]: r.mood };
         } else {
           reply = respond(ctx, text);
         }

@@ -115,6 +115,12 @@ function Bubble({ m, isLast, me, drops }: { m: DukeMessage; isLast: boolean; fir
       <div className="min-w-0 max-w-[85%] space-y-2">
         <p className="rounded-2xl rounded-tl-md bg-bg px-3.5 py-2 text-sm shadow-card">{m.text}</p>
         {suggested.map((d) => <DropRow key={d!.id} drop={d!} />)}
+        {m.widget === 'emergency' && (
+          <div className="grid grid-cols-2 gap-2">
+            <a href="tel:911" className="btn bg-danger text-sm text-white">Call 911</a>
+            <a href="tel:5405686911" className="btn-ghost text-sm">JMU Police</a>
+          </div>
+        )}
         {m.widget === 'counseling' && (
           <div className="grid grid-cols-2 gap-2">
             <a href="tel:5405686552" className="btn bg-lav/50 text-sm text-ink">Call Counseling</a>

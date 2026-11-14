@@ -7,7 +7,7 @@ const blank = { code: '', days: [] as number[], start: '', end: '', professor: '
 
 /**
  * Students type in their own classes (course number + meeting time, professor optional).
- * Nothing is pulled from MyMadison.
+ * Students type these in themselves.
  */
 export function ClassEditor({ value, onChange, idPrefix = 'cls' }: { value: ClassMeeting[]; onChange: (v: ClassMeeting[]) => void; idPrefix?: string }) {
   const [f, setF] = useState(blank);

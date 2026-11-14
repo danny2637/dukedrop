@@ -93,6 +93,6 @@ export interface DukeMessage {
   text: string;
   at: number;
   quick?: string[];
-  widget?: 'mood' | 'counseling';
+  widget?: 'mood' | 'counseling' | 'emergency';
   dropIds?: string[];
 }
