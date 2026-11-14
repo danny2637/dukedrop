@@ -8,7 +8,7 @@ export type DukeAnim = 'idle' | 'sleep' | 'tilt' | 'happy' | 'excited';
 export const CELL_W = 150;
 export const CELL_H = 160;
 export const FRAMES: Record<DukeAnim, number> = { idle: 11, sleep: 14, tilt: 14, happy: 14, excited: 13 };
-const FPS: Record<DukeAnim, number> = { idle: 8, sleep: 6, tilt: 10, happy: 12, excited: 14 };
+const FPS: Record<DukeAnim, number> = { idle: 4, sleep: 3, tilt: 5, happy: 6, excited: 7 };
 export const spriteUrl = (anim: DukeAnim) => `./duke/${anim}.png`;
 
 // Load every strip up front so switching animations never flashes.
