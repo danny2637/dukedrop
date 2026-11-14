@@ -2,9 +2,14 @@
 
 A mobile-first PWA that helps James Madison University students find small, low-pressure meetups ("side quests"). It's a hackathon demo: everything runs on fake data in the browser. There's no backend, no real login, and no real push notifications.
 
+**Live:** https://sidequest-jmu.vercel.app · **Repo:** https://github.com/danny2637/sidequest-jmu
+
+Every push to `main` deploys automatically to Vercel.
+
 ## Run locally
 
 ```bash
+git clone https://github.com/danny2637/sidequest-jmu.git && cd sidequest-jmu
 npm install
 npm run dev        # http://localhost:5173
 ```
