@@ -18,7 +18,7 @@ To try it on your phone over Wi-Fi, run `npm run dev -- --host` and open the Net
 
 ## What's in the demo
 
-- **Onboarding:** JMU email with fake verification (any 6-digit code works), year and major (all JMU majors), classes typed in by the student (class number, days, time, optional professor; nothing is pulled from MyMadison), profile photo, and a long interest survey (housing, getting around, interests, vibes, group size, free times, goals).
+- **Onboarding:** JMU email with fake verification (any 6-digit code works), year and major (all JMU majors), classes typed in by the student (class number, days, time, optional professor; nothing is pulled from MyMadison), profile photo, and a long interest survey (housing, getting around, interests, vibes, group size, what they hope to find).
 - **Drops feed:** search, time tabs (next hour / tonight / weekend / anytime), filters (group size, duration, vibe, activity type, open spots, fits my class schedule), hashtags, live countdowns.
 - **Drop page:** real OpenStreetMap map and directions, host and co-hosts, group chat, photos, share, report or block, and a full-screen check-in (GPS when allowed → "is this the drop?" → group photo).
 - **Host:** typed-in host questions plus safety rules, then a create form with map pin drop, place search, co-hosts, and warnings when the time overlaps your classes or another drop you joined.

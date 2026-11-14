@@ -36,7 +36,6 @@ export interface Account {
   interests: string[];
   vibes: Vibe[];
   groupSize: string;
-  freeTimes: string[];
   goals: string[];
   battery: string;
   classes: ClassMeeting[];

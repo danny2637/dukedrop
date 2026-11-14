@@ -13,7 +13,7 @@ import { Avatar } from '../components/Avatar';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
 
-const STEPS = 11;
+const STEPS = 10;
 
 export default function Welcome() {
   const { account, state, createAccount, switchAccount } = useStore();
@@ -36,12 +36,11 @@ export default function Welcome() {
     vibes: [] as Vibe[],
     groupSize: '',
     battery: '',
-    freeTimes: [] as string[],
     goals: [] as string[],
     classes: [] as ClassMeeting[],
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
-  const toggle = <K extends 'interests' | 'vibes' | 'freeTimes' | 'goals'>(k: K, v: string) =>
+  const toggle = <K extends 'interests' | 'vibes' | 'goals'>(k: K, v: string) =>
     setF((s) => ({ ...s, [k]: (s[k] as string[]).includes(v) ? (s[k] as string[]).filter((x) => x !== v) : [...(s[k] as string[]), v] }));
 
   if (account) return <Navigate to="/" replace />;
@@ -65,7 +64,6 @@ export default function Welcome() {
       interests: f.interests,
       vibes: f.vibes,
       groupSize: f.groupSize,
-      freeTimes: f.freeTimes,
       goals: f.goals,
       battery: f.battery,
       classes: f.classes,
@@ -87,7 +85,7 @@ export default function Welcome() {
         <div className="mb-4 flex items-center justify-between">
           <Logo height={step === 0 ? 56 : 40} />
           {step > 0 && (
-            <div className="h-2 w-28 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step} aria-label={`Step ${step} of ${STEPS - 1}`}>
+            <div className="h-2 w-28 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS - 1} aria-valuenow={step} aria-label={`Step ${step} of ${STEPS - 1}`}>
               <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(step / (STEPS - 1)) * 100}%` }} />
             </div>
           )}
@@ -220,13 +218,6 @@ export default function Welcome() {
         )}
 
         {step === 8 && (
-          <Q title="When are you usually free?" sub="Besides your classes. Pick all that apply.">
-            <Pills multi options={['Weekday mornings', 'Weekday afternoons', 'Weeknights', 'Late nights', 'Weekend days', 'Weekend nights']} value={f.freeTimes} onPick={(v) => toggle('freeTimes', v)} />
-            {footer('Continue', f.freeTimes.length > 0)}
-          </Q>
-        )}
-
-        {step === 9 && (
           <Q title="What are you hoping to find?" sub="Pick any that fit. Duke uses this to personalize your check-ins.">
             <Pills multi options={GOALS} value={f.goals} onPick={(v) => toggle('goals', v)} />
             <div className="pt-2">
@@ -238,7 +229,7 @@ export default function Welcome() {
           </Q>
         )}
 
-        {step === 10 && (
+        {step === 9 && (
           <Q title="Last thing: meet Duke" sub="Every morning Duke pops up for a quick check-in, then hangs out in the Duke tab whenever you want to chat.">
             <div className="card flex items-center gap-3 p-4">
               {f.pfp ? <img src={f.pfp} alt="" className="h-14 w-14 rounded-full object-cover" /> : <span className="flex h-14 w-14 items-center justify-center rounded-full bg-lav text-lg font-extrabold">{(f.firstName[0] ?? '') + (f.lastName[0] ?? '')}</span>}
