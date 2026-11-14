@@ -9,11 +9,11 @@ import { HOUR, MIN, DAY, tonightAt, weekendAt, todayAt } from '../lib/time';
 const NOW = Date.now();
 
 // ---------- The mock logged-in student (set by "Log in with JMU") ----------
+// Fictional placeholder student. Not a real person.
 export const MOCK_STUDENT = {
-  firstName: 'Hanna',
+  firstName: 'John',
   year: 'Sophomore',
-  major: 'Psychology',
-  eid: 'student',
+  major: 'Undeclared',
 };
 
 export const YEARS = ['First-year', 'Sophomore', 'Junior', 'Senior', 'Grad student'];
@@ -48,18 +48,18 @@ export const TAG_LABEL: Record<string, string> = {
   thrifting: '🧥 Thrifting',
 };
 
-// ---------- People ----------
+// ---------- People (all fictional placeholder names) ----------
 export const PEOPLE: Person[] = [
-  { id: 'p1', name: 'Maya R.', year: 'Junior', major: 'Nursing', verified: true, color: '#E8B4C8' },
-  { id: 'p2', name: 'Jordan T.', year: 'Senior', major: 'Kinesiology', verified: true, color: '#B8D4E8' },
-  { id: 'p3', name: 'Priya S.', year: 'Sophomore', major: 'Computer Science', color: '#C9B8E8' },
-  { id: 'p4', name: 'Eli W.', year: 'First-year', major: 'Music Industry', color: '#E8D4A8' },
-  { id: 'p5', name: 'Sam K.', year: 'Junior', major: 'Geology', verified: true, color: '#B8E8C4' },
-  { id: 'p6', name: 'Ava L.', year: 'Sophomore', major: 'Studio Art', color: '#F2C6A8' },
-  { id: 'p7', name: 'Marcus D.', year: 'Senior', major: 'Finance', color: '#A8C8E8' },
-  { id: 'p8', name: 'Noor H.', year: 'First-year', major: 'Biology', color: '#E8C8E0' },
-  { id: 'p9', name: 'Diego M.', year: 'Junior', major: 'SMAD', verified: true, color: '#D4E8A8' },
-  { id: 'p10', name: 'Grace O.', year: 'Grad student', major: 'Counseling', color: '#E0D0F0' },
+  { id: 'p1', name: 'Jane Doe', year: 'Junior', major: 'Nursing', verified: true, color: '#E8B4C8' },
+  { id: 'p2', name: 'Alex Smith', year: 'Senior', major: 'Kinesiology', verified: true, color: '#B8D4E8' },
+  { id: 'p3', name: 'Sam Lee', year: 'Sophomore', major: 'Computer Science', color: '#C9B8E8' },
+  { id: 'p4', name: 'Chris Brown', year: 'First-year', major: 'Music Industry', color: '#E8D4A8' },
+  { id: 'p5', name: 'Taylor Jones', year: 'Junior', major: 'Geology', verified: true, color: '#B8E8C4' },
+  { id: 'p6', name: 'Jordan Miller', year: 'Sophomore', major: 'Studio Art', color: '#F2C6A8' },
+  { id: 'p7', name: 'Casey Davis', year: 'Senior', major: 'Finance', color: '#A8C8E8' },
+  { id: 'p8', name: 'Riley Wilson', year: 'First-year', major: 'Biology', color: '#E8C8E0' },
+  { id: 'p9', name: 'Morgan Clark', year: 'Junior', major: 'SMAD', verified: true, color: '#D4E8A8' },
+  { id: 'p10', name: 'Jamie Lewis', year: 'Grad student', major: 'Counseling', color: '#E0D0F0' },
   { id: 'jmu', name: 'JMU Student Life', year: 'Official', major: 'Office of Student Life', verified: true, color: '#450084', emoji: '🐾' },
   { id: 'lc', name: 'Learning Centers', year: 'Official', major: 'JMU Learning Centers', verified: true, color: '#CBB677', emoji: '📚' },
 ];

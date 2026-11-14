@@ -3,7 +3,7 @@ import type { ChatMessage, ForumPost, Level, Quest, Report, Stamp, Suggestion } 
 import { MOCK_STUDENT, SEED_QUESTS, SEED_STAMPS } from '../data/mock';
 import { dayKey } from '../lib/time';
 
-const STORAGE_KEY = 'sidequest-state-v1';
+const STORAGE_KEY = 'sidequest-state-v2';
 
 export interface UserProfile {
   loggedIn: boolean;

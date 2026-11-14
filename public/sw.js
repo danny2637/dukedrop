@@ -1,5 +1,5 @@
 // Basic offline-friendly service worker: network-first for pages, cache-first for assets.
-const CACHE = 'sidequest-v2';
+const CACHE = 'sidequest-v3';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
