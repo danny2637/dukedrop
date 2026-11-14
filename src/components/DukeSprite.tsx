@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 
 /**
  * Duke Dog animations, cut from "src/Royal Bulldog Pixel Animation Sprite Sheet.png" into strips in public/duke/.
- * Every frame is a 100×130 cell. Frames were aligned to the first one by body shape, so Duke stays put
+ * Every frame is a 110×130 cell. Neighboring dogs overlap in the sheet, so frames were split along
+ * the path with the least art between them (keeps both ears). Frames were aligned to the first one by body shape, so Duke stays put
  * instead of jittering. The sheet's floating extras (zzz, ?, hearts, sparks) were cut out and are drawn
  * here as smooth overlays, because in the sheet they jump between frames.
  */
 export type DukeAnim = 'idle' | 'sleep' | 'tilt' | 'happy' | 'excited';
-export const CELL_W = 100;
+export const CELL_W = 110;
 export const CELL_H = 130;
 /** Where Duke's feet and body sit inside a cell (for placing him in a scene). */
-export const BODY = { left: 12, right: 84, top: 32, feet: 126 };
+export const BODY = { left: 24, right: 100, top: 32, feet: 126 };
 export const FRAMES: Record<DukeAnim, number> = { idle: 23, sleep: 22, tilt: 22, happy: 23, excited: 22 };
 /** Frames per second. Change these to speed up or slow down each animation. */
 const FPS: Record<DukeAnim, number> = { idle: 4, sleep: 3, tilt: 4, happy: 5, excited: 6 };
@@ -87,7 +88,10 @@ export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number
         <image href={spriteUrl(anim)} width={FRAMES[anim] * CELL_W} height={CELL_H} style={{ imageRendering: 'pixelated' }} />
       </svg>
       <svg x={x} y={y} width={width} height={height} viewBox={`0 0 ${CELL_W} ${CELL_H}`} overflow="visible">
-        <Decor anim={anim} />
+        {/* decorations were laid out for a body starting at x=12 */}
+        <g transform={`translate(${BODY.left - 12} 0)`}>
+          <Decor anim={anim} />
+        </g>
       </svg>
     </g>
   );
@@ -96,7 +100,7 @@ export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number
 /** Static head-and-crown crop of Duke, for small avatars. */
 export function DukeHead({ size }: { size: number }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="14 27 68 68">
+    <svg aria-hidden width={size} height={size} viewBox="25 26 74 74">
       <image href={spriteUrl('idle')} width={FRAMES.idle * CELL_W} height={CELL_H} />
     </svg>
   );
