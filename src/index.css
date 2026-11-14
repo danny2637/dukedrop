@@ -100,3 +100,26 @@ body.sheet-open nav[aria-label='Main'] { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .duke-float, .duke-bob, .duke-blink { animation: none; opacity: 1; }
 }
+
+/* Duke Dog moves with smooth CSS motion instead of the sprite frames (see PLAY_FRAMES in DukeSprite.tsx).
+   transform-origin sits at his feet (x 52%, y 78.5% of the 200x200 cell). */
+.duke-move { transform-box: view-box; transform-origin: 52% 78.5%; }
+@keyframes duke-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.03); } }
+@keyframes duke-sleepy { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.975); } }
+@keyframes duke-tilt { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(-7deg) translateY(-1px); } }
+@keyframes duke-happy { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-3px) rotate(-2deg); } 75% { transform: translateY(-3px) rotate(2deg); } }
+@keyframes duke-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.06, 0.93); }
+  45% { transform: translateY(-14px) scale(0.97, 1.04); }
+  70% { transform: translateY(0) scale(1.04, 0.96); }
+  85% { transform: translateY(0) scale(1, 1); }
+}
+.duke-move-idle { animation: duke-breathe 3.2s ease-in-out infinite; }
+.duke-move-sleep { animation: duke-sleepy 4.5s ease-in-out infinite; }
+.duke-move-tilt { animation: duke-tilt 2.6s ease-in-out infinite; }
+.duke-move-happy { animation: duke-happy 1.4s ease-in-out infinite; }
+.duke-move-excited { animation: duke-hop 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .duke-move { animation: none !important; }
+}

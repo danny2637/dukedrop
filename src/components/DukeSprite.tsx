@@ -83,12 +83,20 @@ function Decor({ anim }: { anim: DukeAnim }) {
   return null;
 }
 
+/**
+ * Set to true to play the sprite-sheet frames again (e.g. once there's a cleaner, consistent sheet).
+ * While false, Duke shows one clean frame per mood and moves with smooth CSS motion (see .duke-move-* in index.css),
+ * because the AI-made frames don't line up and look wobbly when played in order.
+ */
+const PLAY_FRAMES = false;
+
 /** Animated Duke for use inside an SVG scene (positioned in the scene's own units). */
 export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number; y: number; width: number }) {
-  const frame = useDukeFrame(anim);
+  const played = useDukeFrame(anim);
+  const frame = PLAY_FRAMES ? played : 0;
   const height = (width * CELL_H) / CELL_W;
   return (
-    <g>
+    <g key={anim} className={PLAY_FRAMES ? undefined : `duke-move duke-move-${anim}`}>
       <svg x={x} y={y} width={width} height={height} viewBox={`${frame * CELL_W} 0 ${CELL_W} ${CELL_H}`} overflow="hidden">
         <image href={spriteUrl(anim)} width={FRAMES[anim] * CELL_W} height={CELL_H} style={{ imageRendering: 'pixelated' }} />
       </svg>
