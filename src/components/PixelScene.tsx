@@ -90,7 +90,7 @@ export function PixelScene({ children, height = 250, anim = 'idle', onDukeTap }:
           {[58, 66, 74, 82, 90, 98, 106, 114, 122, 130].map((x) => <rect key={x} x={x} y="100" width="2" height="7" fill="#6B3FA0" />)}
           <rect x="56" y="103" width="82" height="1" fill="#E3C46A" />
         </g>
-        <DukeSvgSprite anim={anim} x={72} y={56} width={48} />
+        <DukeSvgSprite anim={anim} x={72} y={44} width={49} />
         <g fill="#FBF4EE"><rect x="144" y="95" width="9" height="8" /><rect x="153" y="97" width="2" height="4" /></g>
         <rect x="146" y="97" width="4" height="3" fill="#9C7BA8" />
         <g fill="#FFFFFF" opacity=".8" className="animate-twinkle"><rect x="146" y="89" width="1" height="3" /><rect x="148" y="86" width="1" height="3" /><rect x="150" y="90" width="1" height="3" /></g>

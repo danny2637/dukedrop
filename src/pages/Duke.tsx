@@ -11,6 +11,22 @@ import { DropRow } from '../components/DropCard';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 
+/** Holds each animation for at least 2.5 s so Duke doesn't flicker between moods. */
+function useCalmAnim(target: DukeAnim) {
+  const [shown, setShown] = useState(target);
+  const since = useRef(Date.now());
+  useEffect(() => {
+    if (target === shown) return;
+    const wait = Math.max(0, 2500 - (Date.now() - since.current));
+    const t = window.setTimeout(() => {
+      setShown(target);
+      since.current = Date.now();
+    }, wait);
+    return () => window.clearTimeout(t);
+  }, [target, shown]);
+  return shown;
+}
+
 export default function Duke() {
   const { account, priv, drops, me, startCheckin, answerDuke } = useStore();
   const [text, setText] = useState('');
@@ -27,7 +43,8 @@ export default function Duke() {
 
   // Duke's animation follows the conversation: curious when asking or while you type,
   // excited when he has drops for you, happy after replying, asleep if left alone.
-  const [anim, setAnim] = useState<DukeAnim>(() => (new Date().getHours() < 5 ? 'sleep' : 'idle'));
+  const [wanted, setAnim] = useState<DukeAnim>(() => (new Date().getHours() < 5 ? 'sleep' : 'idle'));
+  const anim = useCalmAnim(wanted);
   const lastId = lastDuke?.id;
   const asking = !!lastDuke && (lastDuke.widget === 'mood' || !!lastDuke.quick?.length);
   const resting: DukeAnim = asking ? 'tilt' : 'idle';
@@ -42,16 +59,19 @@ export default function Duke() {
   }, [lastId]);
   // Happy and excited are short reactions, then he settles.
   useEffect(() => {
-    if (anim !== 'happy' && anim !== 'excited') return;
+    if (wanted !== 'happy' && wanted !== 'excited') return;
     const t = window.setTimeout(() => setAnim(resting), 3200);
     return () => window.clearTimeout(t);
-  }, [anim, resting]);
+  }, [wanted, resting]);
   // Curious while you type; naps after 40 seconds of nothing happening.
   useEffect(() => {
-    if (text) setAnim('tilt');
-    else setAnim((a) => (a === 'tilt' ? resting : a));
+    // Wait for a short pause in typing so Duke doesn't flip on every keystroke.
+    const look = window.setTimeout(() => {
+      if (text) setAnim('tilt');
+      else setAnim((a) => (a === 'tilt' ? resting : a));
+    }, 500);
     const nap = window.setTimeout(() => setAnim('sleep'), 40000);
-    return () => window.clearTimeout(nap);
+    return () => { window.clearTimeout(nap); window.clearTimeout(look); };
   }, [text, lastId, resting]);
 
   // Start today's check-in automatically when Duke hasn't asked yet.
@@ -81,7 +101,7 @@ export default function Duke() {
         {streak > 0 && <span className="rounded-full bg-gold/15 px-3 py-1.5 text-sm font-extrabold text-[#8A5A12] dark:text-gold" aria-label={`${streak} day check-in streak`}>{streak}-day streak</span>}
       </section>
 
-      <PixelScene height={250} anim={anim} onDukeTap={() => setAnim(anim === 'sleep' ? 'excited' : 'happy')}>
+      <PixelScene height={280} anim={anim} onDukeTap={() => setAnim(wanted === 'sleep' ? 'excited' : 'happy')}>
         <div className="absolute inset-x-6 top-4 flex justify-center" aria-live="polite">
           {lastDuke && (
             <SpeechBubble className="max-w-[300px] text-[15px] leading-snug">

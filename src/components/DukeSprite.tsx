@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Duke Dog animations, cut from the "Chibi Bulldog Pixel Sprite Sheet" into strips in public/duke/.
- * Every frame is a 150×160 cell with Duke standing on the same spot, so animations can swap cleanly.
+ * Duke Dog animations, cut from "src/Royal Bulldog Pixel Animation Sprite Sheet.png" into strips in public/duke/.
+ * Every frame is a 100×130 cell. Frames were aligned to the first one by body shape, so Duke stays put
+ * instead of jittering. The sheet's floating extras (zzz, ?, hearts, sparks) were cut out and are drawn
+ * here as smooth overlays, because in the sheet they jump between frames.
  */
 export type DukeAnim = 'idle' | 'sleep' | 'tilt' | 'happy' | 'excited';
-export const CELL_W = 150;
-export const CELL_H = 160;
-export const FRAMES: Record<DukeAnim, number> = { idle: 11, sleep: 14, tilt: 14, happy: 14, excited: 13 };
-const FPS: Record<DukeAnim, number> = { idle: 4, sleep: 3, tilt: 5, happy: 6, excited: 7 };
+export const CELL_W = 100;
+export const CELL_H = 130;
+/** Where Duke's feet and body sit inside a cell (for placing him in a scene). */
+export const BODY = { left: 12, right: 84, top: 32, feet: 126 };
+export const FRAMES: Record<DukeAnim, number> = { idle: 23, sleep: 22, tilt: 22, happy: 23, excited: 22 };
+/** Frames per second. Change these to speed up or slow down each animation. */
+const FPS: Record<DukeAnim, number> = { idle: 4, sleep: 3, tilt: 4, happy: 5, excited: 6 };
 export const spriteUrl = (anim: DukeAnim) => `./duke/${anim}.png`;
 
 // Load every strip up front so switching animations never flashes.
@@ -36,21 +41,62 @@ export function useDukeFrame(anim: DukeAnim) {
   return frame;
 }
 
+const INK = '#3B2F45';
+const decoText = { fontFamily: 'Fredoka, Nunito, system-ui, sans-serif', fontWeight: 700, stroke: INK, strokeWidth: 1.4, paintOrder: 'stroke' as const };
+
+/** zzz / ? / heart / sparks above Duke's head, in cell coordinates. */
+function Decor({ anim }: { anim: DukeAnim }) {
+  if (anim === 'sleep') {
+    return (
+      <g>
+        <text className="duke-float" x={86} y={58} fontSize={13} fill="#9B7BE0" style={decoText}>z</text>
+        <text className="duke-float" x={95} y={46} fontSize={17} fill="#7E57C2" style={{ ...decoText, animationDelay: '1.3s' }}>Z</text>
+      </g>
+    );
+  }
+  if (anim === 'tilt') {
+    return <text className="duke-bob" x={88} y={58} fontSize={22} fill="#8E6BDB" style={decoText}>?</text>;
+  }
+  if (anim === 'happy') {
+    return (
+      <g>
+        <path className="duke-float" transform="translate(88 40)" d="M6 11 L1.2 6 A3 3 0 0 1 6 2.2 A3 3 0 0 1 10.8 6 Z" fill="#9B6BE8" stroke={INK} strokeWidth={1.2} />
+        <path className="duke-float" transform="translate(0 52) scale(.75)" d="M6 11 L1.2 6 A3 3 0 0 1 6 2.2 A3 3 0 0 1 10.8 6 Z" fill="#B48CF0" stroke={INK} strokeWidth={1.4} style={{ animationDelay: '1.2s' }} />
+      </g>
+    );
+  }
+  if (anim === 'excited') {
+    return (
+      <g stroke="#F2A531" strokeWidth={3} strokeLinecap="round">
+        <line className="duke-blink" x1={88} y1={52} x2={97} y2={47} />
+        <line className="duke-blink" x1={86} y1={42} x2={92} y2={34} style={{ animationDelay: '.25s' }} />
+        <line className="duke-blink" x1={10} y1={50} x2={2} y2={45} style={{ animationDelay: '.5s' }} />
+      </g>
+    );
+  }
+  return null;
+}
+
 /** Animated Duke for use inside an SVG scene (positioned in the scene's own units). */
 export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number; y: number; width: number }) {
   const frame = useDukeFrame(anim);
   const height = (width * CELL_H) / CELL_W;
   return (
-    <svg x={x} y={y} width={width} height={height} viewBox={`${frame * CELL_W} 0 ${CELL_W} ${CELL_H}`} overflow="hidden">
-      <image href={spriteUrl(anim)} width={FRAMES[anim] * CELL_W} height={CELL_H} />
-    </svg>
+    <g>
+      <svg x={x} y={y} width={width} height={height} viewBox={`${frame * CELL_W} 0 ${CELL_W} ${CELL_H}`} overflow="hidden">
+        <image href={spriteUrl(anim)} width={FRAMES[anim] * CELL_W} height={CELL_H} style={{ imageRendering: 'pixelated' }} />
+      </svg>
+      <svg x={x} y={y} width={width} height={height} viewBox={`0 0 ${CELL_W} ${CELL_H}`} overflow="visible">
+        <Decor anim={anim} />
+      </svg>
+    </g>
   );
 }
 
 /** Static head-and-crown crop of Duke, for small avatars. */
 export function DukeHead({ size }: { size: number }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="22 6 98 98">
+    <svg aria-hidden width={size} height={size} viewBox="14 27 68 68">
       <image href={spriteUrl('idle')} width={FRAMES.idle * CELL_W} height={CELL_H} />
     </svg>
   );

@@ -79,3 +79,24 @@ body.sheet-open nav[aria-label='Main'] { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Duke Dog's floating extras (zzz, ?, hearts, sparks). Smooth CSS motion instead of sprite frames. */
+@keyframes duke-float {
+  0% { transform: translateY(4px); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-12px); opacity: 0; }
+}
+@keyframes duke-bob {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-3px) rotate(8deg); }
+}
+@keyframes duke-blink {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+.duke-float { animation: duke-float 2.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.duke-bob { animation: duke-bob 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.duke-blink { animation: duke-blink 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .duke-float, .duke-bob, .duke-blink { animation: none; opacity: 1; }
+}
