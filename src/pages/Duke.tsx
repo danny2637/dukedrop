@@ -101,7 +101,7 @@ export default function Duke() {
         {streak > 0 && <span className="rounded-full bg-gold/15 px-3 py-1.5 text-sm font-extrabold text-[#8A5A12] dark:text-gold" aria-label={`${streak} day check-in streak`}>{streak}-day streak</span>}
       </section>
 
-      <PixelScene height={350} dukeSize={340} anim={anim} onDukeTap={() => setAnim(wanted === 'sleep' ? 'excited' : 'happy')}>
+      <PixelScene height={300} dukeSize={235} anim={anim} onDukeTap={() => setAnim(wanted === 'sleep' ? 'excited' : 'happy')}>
         <div className="absolute inset-x-6 top-4 flex justify-center" aria-live="polite">
           {lastDuke && (
             <SpeechBubble className="max-w-[300px] text-[15px] leading-snug">
