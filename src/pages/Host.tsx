@@ -9,6 +9,7 @@ import type { Drop, Place, Vibe } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { TagChip } from '../components/TagChip';
 import { TagAdder } from '../components/TagAdder';
+import { checkText, flagMessage } from '../lib/moderation';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { VIBES } from '../components/VibeBadge';
 import { MapView } from '../components/MapView';
@@ -50,7 +51,8 @@ function HostQuestionnaire() {
   const [publicPlace, setPublicPlace] = useState(false);
   const [agree, setAgree] = useState(false);
   const filled = (s: string) => s.trim().length >= 3;
-  const ok = before && filled(what) && filled(where) && filled(welcome) && publicPlace && agree;
+  const flag = checkText(what, where, welcome);
+  const ok = before && filled(what) && filled(where) && filled(welcome) && publicPlace && agree && !flag;
   return (
     <div>
       <PageHeader title="Become a host" sub="A few quick questions first" back />
@@ -73,6 +75,7 @@ function HostQuestionnaire() {
             <span className="font-bold">I agree to the safety rules</span>
           </label>
         </section>
+        {flag && <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">{flagMessage(flag)}</p>}
         <button className="btn-primary w-full" disabled={!ok}>Start hosting</button>
       </form>
     </div>
@@ -152,6 +155,8 @@ function CreateDrop() {
     if (!placeName.trim()) return setError('Name the meeting spot.');
     if (sizeError) return setError(sizeError);
     if (Number.isNaN(startMs) || startMs < Date.now() - 5 * MIN) return setError('Pick a start time in the future.');
+    const flag = checkText(f.title, f.description, placeName, f.tags.join(' '));
+    if (flag) return setError(flagMessage(flag));
     const drop: Drop = {
       id: uid('d'),
       title: f.title.trim(),

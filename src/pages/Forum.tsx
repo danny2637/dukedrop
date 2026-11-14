@@ -6,6 +6,7 @@ import { timeAgo } from '../lib/time';
 import { Sheet } from '../components/Sheet';
 import { TagChip } from '../components/TagChip';
 import { TagAdder } from '../components/TagAdder';
+import { checkText, flagMessage } from '../lib/moderation';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
@@ -114,6 +115,7 @@ function Composer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [tags, setTags] = useState<string[]>([]);
+  const [error, setError] = useState('');
   return (
     <Sheet open={open} onClose={onClose} title="Ask a question">
       <form
@@ -121,6 +123,9 @@ function Composer({ open, onClose }: { open: boolean; onClose: () => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!title.trim()) return;
+          const flag = checkText(title, body, tags.join(' '));
+          if (flag) return setError(flagMessage(flag));
+          setError('');
           const typed = Array.from(new Set(`${title} ${body}`.match(/#[\w-]+/g)?.map((t) => t.slice(1).toLowerCase()) ?? []));
           const id = addPost({ title: title.trim(), body: body.trim(), tags: Array.from(new Set([...tags, ...typed])).slice(0, 6) });
           setTitle(''); setBody(''); setTags([]);
@@ -142,6 +147,7 @@ function Composer({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="mb-3"><TagAdder id="ask-tag" label="Make your own" onAdd={(t) => setTags((s) => (s.includes(t) ? s : [...s, t].slice(0, 6)))} /></div>
           <div className="flex flex-wrap gap-2">{[...tags.filter((t) => !ALL_TAGS.includes(t)), ...ALL_TAGS].map((t) => <TagChip key={t} tag={t} selected={tags.includes(t)} onClick={() => setTags((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t].slice(0, 6)))} />)}</div>
         </div>
+        {error && <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">{error}</p>}
         <button className="btn-primary w-full" disabled={!title.trim()}>Post question</button>
       </form>
     </Sheet>

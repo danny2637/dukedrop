@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
 import { ALL_TAGS, GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS, housingLabel } from '../data/mock';
 import { ClassEditor } from '../components/ClassEditor';
+import { checkText, flagMessage } from '../lib/moderation';
 import { TagAdder } from '../components/TagAdder';
 import { BANNER_DROP } from '../config';
 import type { Vibe } from '../types';
@@ -42,7 +43,7 @@ export default function Settings() {
             <Field id="ln" label="Last name"><input id="ln" className="input" value={account.lastName} onChange={(e) => updateAccount({ lastName: e.target.value })} /></Field>
           </div>
           <Field id="pr" label="Pronouns"><input id="pr" className="input" value={account.pronouns} onChange={(e) => updateAccount({ pronouns: e.target.value })} /></Field>
-          <Field id="bio" label="Bio"><textarea id="bio" className="input min-h-[70px]" maxLength={200} value={account.bio} onChange={(e) => updateAccount({ bio: e.target.value })} /></Field>
+          <BioField value={account.bio} onSave={(bio) => updateAccount({ bio })} />
           <div className="grid grid-cols-2 gap-3">
             <Field id="yr" label="Year"><select id="yr" className="input" value={account.year} onChange={(e) => updateAccount({ year: e.target.value })}>{YEARS.map((y) => <option key={y}>{y}</option>)}</select></Field>
             <Field id="mj" label="Major"><select id="mj" className="input" value={account.major} onChange={(e) => updateAccount({ major: e.target.value })}>{(MAJORS.includes(account.major) ? MAJORS : [account.major, ...MAJORS]).map((m) => <option key={m}>{m}</option>)}</select></Field>
@@ -152,6 +153,18 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="section-title mb-2">{title}</h2>
       <div className="card p-4">{children}</div>
     </section>
+  );
+}
+
+/** Bio box that only saves text that passes the blocked-words check. */
+function BioField({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+  const [draft, setDraft] = useState(value);
+  const flag = checkText(draft);
+  return (
+    <Field id="bio" label="Bio">
+      <textarea id="bio" className="input min-h-[70px]" maxLength={200} value={draft} onChange={(e) => { setDraft(e.target.value); if (!checkText(e.target.value)) onSave(e.target.value); }} />
+      {flag && <p role="alert" className="mt-1.5 text-sm font-bold text-danger">{flagMessage(flag)} Your bio won’t save until it’s changed.</p>}
+    </Field>
   );
 }
 

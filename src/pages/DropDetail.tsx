@@ -17,6 +17,8 @@ import { MapView, mapsLink, milesBetween } from '../components/MapView';
 import { durationLabel } from '../components/DropCard';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
+import { ConfirmSheet } from '../components/ConfirmSheet';
+import { checkText, flagMessage } from '../lib/moderation';
 
 export default function DropDetail() {
   const { id = '' } = useParams();
@@ -128,6 +130,7 @@ export default function DropDetail() {
         </section>
 
         {isHost && <HostUpdateCard drop={d} />}
+        {isHost && <CancelDrop drop={d} />}
 
         <div className="grid grid-cols-[1fr_auto] gap-2">
           {joined ? (
@@ -169,6 +172,28 @@ function Info({ icon, label, value }: { icon: string; label: string; value: stri
   );
 }
 
+/** Lets the host take a drop down (posted by accident, plans changed). */
+function CancelDrop({ drop }: { drop: Drop }) {
+  const { deleteDrop, state } = useStore();
+  const nav = useNavigate();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const joined = (state.shared.joins[drop.id] ?? []).length - 1;
+  return (
+    <>
+      <button className="btn-ghost w-full text-danger" onClick={() => setOpen(true)}><Icon name="x" size={18} /> Cancel and take down this drop</button>
+      <ConfirmSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Take down this drop?"
+        body={`It’ll disappear from the feed${joined > 0 ? ` and the ${joined} ${joined === 1 ? 'person' : 'people'} who joined will lose it` : ''}. The group chat and photos go with it.`}
+        confirmLabel="Take it down"
+        onConfirm={() => { deleteDrop(drop.id); toast('Drop taken down'); nav('/', { replace: true }); }}
+      />
+    </>
+  );
+}
+
 function HostUpdateCard({ drop }: { drop: Drop }) {
   const { priv, setUpdatePhoto } = useStore();
   const toast = useToast();
@@ -196,8 +221,9 @@ function HostUpdateCard({ drop }: { drop: Drop }) {
 }
 
 function GroupChat({ drop }: { drop: Drop }) {
-  const { state, priv, me, personById, sendChat } = useStore();
+  const { state, priv, me, personById, sendChat, deleteChat } = useStore();
   const [text, setText] = useState('');
+  const [error, setError] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
   const seed = useMemo<ChatMessage[]>(() => {
     if (!SEED_DROPS.some((s) => s.id === drop.id)) return [];
@@ -223,18 +249,19 @@ function GroupChat({ drop }: { drop: Drop }) {
               <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${mine ? 'rounded-br-md bg-primary text-onprimary' : 'rounded-bl-md bg-surface2'}`}>
                 {!mine && <p className="text-[11px] font-extrabold opacity-70">{personById(m.authorId)?.name}</p>}
                 <p>{m.text}</p>
-                <p className="mt-0.5 text-[10px] opacity-60">{timeAgo(m.at)}</p>
+                <p className="mt-0.5 flex gap-2 text-[10px] opacity-70">{timeAgo(m.at)}{mine && !m.id.startsWith('seed-') && <button className="font-bold underline" onClick={() => deleteChat(drop.id, m.id)} aria-label="Unsend message">Unsend</button>}</p>
               </div>
             </div>
           );
         })}
         <div ref={endRef} />
       </div>
-      <form className="flex gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; sendChat(drop.id, text.trim()); setText(''); }}>
+      <form className="flex gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; const flag = checkText(text); if (flag) return setError(flagMessage(flag)); setError(''); sendChat(drop.id, text.trim()); setText(''); }}>
         <label htmlFor="chat" className="sr-only">Message</label>
         <input id="chat" className="input !rounded-full" placeholder="Message the group…" value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn-primary !h-11 !w-11 shrink-0 !px-0" aria-label="Send" disabled={!text.trim()}><Icon name="send" size={18} /></button>
       </form>
+      {error && <p role="alert" className="mx-3 mb-3 rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">{error}</p>}
     </section>
   );
 }

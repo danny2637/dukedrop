@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { cleanTag } from '../data/mock';
 import { Icon } from './Icon';
+import { checkText, flagMessage } from '../lib/moderation';
 
 /** Text box for making your own hashtag. Calls onAdd with a cleaned tag. */
 export function TagAdder({ onAdd, id = 'tag-add', label = 'Add your own' }: { onAdd: (tag: string) => void; id?: string; label?: string }) {
   const [text, setText] = useState('');
+  const [error, setError] = useState('');
   const tag = cleanTag(text);
   const add = () => {
     if (!tag) return;
+    const flag = checkText(text, tag);
+    if (flag) return setError(flagMessage(flag));
+    setError('');
     onAdd(tag);
     setText('');
   };
@@ -33,6 +38,7 @@ export function TagAdder({ onAdd, id = 'tag-add', label = 'Add your own' }: { on
           <Icon name="plus" size={18} /> Add
         </button>
       </div>
+      {error && <p role="alert" className="mt-2 text-sm font-bold text-danger">{error}</p>}
     </div>
   );
 }

@@ -281,6 +281,33 @@ function useStoreValue() {
       setShared((sh) => ({ replies: { ...sh.replies, [postId]: [...(sh.replies[postId] ?? []), { id: uid('r'), authorId: me, text, at: Date.now() }] } }));
     },
 
+    // Take-downs. Each one only removes things the signed-in student posted.
+    deletePost: (postId: string) => {
+      setShared((sh) => {
+        if (!sh.posts.some((p) => p.id === postId && p.authorId === me)) return {};
+        const replies = { ...sh.replies };
+        delete replies[postId];
+        return { posts: sh.posts.filter((p) => p.id !== postId), replies };
+      });
+    },
+    deleteReply: (postId: string, replyId: string) => {
+      setShared((sh) => ({ replies: { ...sh.replies, [postId]: (sh.replies[postId] ?? []).filter((r) => !(r.id === replyId && r.authorId === me)) } }));
+    },
+    deleteChat: (dropId: string, msgId: string) => {
+      setShared((sh) => ({ chats: { ...sh.chats, [dropId]: (sh.chats[dropId] ?? []).filter((m) => !(m.id === msgId && m.authorId === me)) } }));
+    },
+    deleteDrop: (dropId: string) => {
+      setShared((sh) => {
+        if (!sh.drops.some((d) => d.id === dropId && d.hostId === me)) return {};
+        const without = <T,>(rec: Record<string, T>) => {
+          const copy = { ...rec };
+          delete copy[dropId];
+          return copy;
+        };
+        return { drops: sh.drops.filter((d) => d.id !== dropId), joins: without(sh.joins), chats: without(sh.chats), photos: without(sh.photos) };
+      });
+    },
+
     completeCheckin: (dropId: string, photo?: string) => {
       setPriv((p) => ({ checkedIn: [...p.checkedIn, dropId] }));
       if (photo) actions.addPhoto(dropId, photo);

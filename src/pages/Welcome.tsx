@@ -4,6 +4,7 @@ import { useStore } from '../store/AppStore';
 import { GOALS, HOUSING, MAJORS, TAG_GROUPS, YEARS } from '../data/mock';
 import type { ClassMeeting } from '../types';
 import { ClassEditor } from '../components/ClassEditor';
+import { checkText, flagMessage } from '../lib/moderation';
 import { fileToDataUrl } from '../lib/image';
 import type { Vibe } from '../types';
 import { PixelScene, SpeechBubble } from '../components/PixelScene';
@@ -47,6 +48,7 @@ export default function Welcome() {
 
   const emailOk = /^[a-z0-9._-]+@(dukes\.)?jmu\.edu$/i.test(f.email.trim());
   const existing = Object.values(state.accounts);
+  const bioFlag = checkText(f.bio);
   const custom = f.interests.filter((t) => !TAG_GROUPS.some((g) => g.tags.includes(t)));
   const next = () => setStep((s) => s + 1);
   const finish = () => {
@@ -225,7 +227,8 @@ export default function Welcome() {
               <textarea id="bio" className="input min-h-[96px]" maxLength={200} placeholder="New to JMU and looking for people to get food with after class. Big into indie music and cozy games." value={f.bio} onChange={(e) => set('bio', e.target.value)} />
               <p className="mt-1.5 flex justify-between text-xs text-muted"><span>This becomes your profile bio. You can change it later in Settings.</span><span>{f.bio.length}/200</span></p>
             </div>
-            {footer('Continue', f.goals.length > 0 || !!f.bio.trim())}
+            {bioFlag && <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">{flagMessage(bioFlag)}</p>}
+            {footer('Continue', !bioFlag && (f.goals.length > 0 || !!f.bio.trim()))}
           </Q>
         )}
 
