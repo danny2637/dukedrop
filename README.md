@@ -2,7 +2,7 @@
 
 A mobile-first PWA that helps James Madison University students find small, low-pressure hangouts ("drops") and check in with Duke Dog every day. It's a make-a-thon demo: everything runs in the browser on fake data. There's no backend, real login or real push notifications.
 
-**Live:** https://sidequest-jmu.vercel.app · **Repo:** https://github.com/danny2637/sidequest-jmu
+**Live:** https://dukedrop.vercel.app · **Repo:** https://github.com/danny2637/sidequest-jmu
 
 Every push to `main` deploys automatically to Vercel.
 
