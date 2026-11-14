@@ -10,10 +10,10 @@ const NOW = Date.now();
 
 // ---------- The mock logged-in student (set by "Log in with JMU") ----------
 export const MOCK_STUDENT = {
-  firstName: 'Thy',
+  firstName: 'Hanna',
   year: 'Sophomore',
   major: 'Psychology',
-  eid: 'nguyentx',
+  eid: 'student',
 };
 
 export const YEARS = ['First-year', 'Sophomore', 'Junior', 'Senior', 'Grad student'];
