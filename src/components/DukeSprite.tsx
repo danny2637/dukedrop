@@ -6,13 +6,15 @@ import { useEffect, useState } from 'react';
  * wide window and only the next dog's ear/paw (found along the gap between them) was removed. Frames were aligned to the first one by body shape, so Duke stays put
  * instead of jittering. The sheet's floating extras (zzz, ?, hearts, sparks) were cut out and are drawn
  * here as smooth overlays, because in the sheet they jump between frames.
+ * Only a run of frames whose tail/cape matches is kept for each animation, and it plays forward then
+ * backward, so there's no tail "wag" when the loop restarts.
  */
 export type DukeAnim = 'idle' | 'sleep' | 'tilt' | 'happy' | 'excited';
 export const CELL_W = 200;
 export const CELL_H = 200;
 /** Where Duke's feet and body sit inside a cell (for placing him in a scene). */
 export const BODY = { left: 66, right: 142, top: 63, feet: 157 };
-export const FRAMES: Record<DukeAnim, number> = { idle: 23, sleep: 22, tilt: 22, happy: 23, excited: 22 };
+export const FRAMES: Record<DukeAnim, number> = { idle: 19, sleep: 8, tilt: 6, happy: 11, excited: 7 };
 /** Frames per second. Change these to speed up or slow down each animation. */
 const FPS: Record<DukeAnim, number> = { idle: 4, sleep: 3, tilt: 4, happy: 5, excited: 6 };
 export const spriteUrl = (anim: DukeAnim) => `./duke/${anim}.png`;
@@ -27,19 +29,22 @@ if (typeof window !== 'undefined') {
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Current frame for an animation. Holds frame 0 when the user prefers reduced motion. */
+/** Current frame for an animation, playing forward then backward. Holds frame 0 with reduced motion. */
 export function useDukeFrame(anim: DukeAnim) {
-  const [frame, setFrame] = useState(0);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
-    setFrame(0);
+    setTick(0);
     if (reducedMotion()) return;
     const id = window.setInterval(() => {
       if (document.hidden) return;
-      setFrame((f) => (f + 1) % FRAMES[anim]);
+      setTick((t) => t + 1);
     }, 1000 / FPS[anim]);
     return () => window.clearInterval(id);
   }, [anim]);
-  return frame;
+  const n = FRAMES[anim];
+  if (n < 2) return 0;
+  const t = tick % (2 * n - 2);
+  return t < n ? t : 2 * n - 2 - t;
 }
 
 const INK = '#3B2F45';
@@ -94,6 +99,23 @@ export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number
         </g>
       </svg>
     </g>
+  );
+}
+
+/**
+ * Duke at a fixed pixel size (the 200×200 cell drawn `size` px wide), standing on a soft shadow.
+ * Place it with its bottom edge where his feet should be: the cell's empty margin below his feet is pulled up.
+ */
+export function DukeFigure({ anim, size, className = '' }: { anim: DukeAnim; size: number; className?: string }) {
+  const k = size / CELL_W;
+  const below = (CELL_H - BODY.feet) * k; // empty margin under his feet
+  return (
+    <div className={`pointer-events-none relative ${className}`} style={{ width: size, height: size - below + 6 }}>
+      <span aria-hidden className="absolute rounded-[50%] bg-black/15" style={{ bottom: 0, height: 10 * k, width: (BODY.right - BODY.left) * k * 0.9, left: ((BODY.left + BODY.right) / 2) * k - ((BODY.right - BODY.left) * k * 0.9) / 2 }} />
+      <svg aria-hidden className="absolute left-0 top-0 overflow-visible" width={size} height={size} viewBox={`0 0 ${CELL_W} ${CELL_H}`}>
+        <DukeSvgSprite anim={anim} x={0} y={0} width={CELL_W} />
+      </svg>
+    </div>
   );
 }
 

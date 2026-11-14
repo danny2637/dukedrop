@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { DukeHead, DukeSvgSprite, type DukeAnim } from './DukeSprite';
+import { BODY, CELL_W, DukeFigure, DukeHead, type DukeAnim } from './DukeSprite';
 
 /** Duke's head, used as the chat avatar. */
 export function DukeAvatar({ size = 36 }: { size?: number }) {
@@ -10,17 +10,18 @@ export function DukeAvatar({ size = 36 }: { size?: number }) {
   );
 }
 
-/** Duke Dog on his own (no room behind him). `children` overlays the area (e.g. a speech bubble). */
-export function PixelScene({ children, height = 250, anim = 'idle', onDukeTap }: { children?: ReactNode; height?: number; anim?: DukeAnim; onDukeTap?: () => void }) {
+/** Big Duke Dog on his own, feet at the bottom. `children` overlays the area (e.g. a speech bubble). */
+export function PixelScene({ children, height = 250, anim = 'idle', dukeSize = 320, onDukeTap }: { children?: ReactNode; height?: number; anim?: DukeAnim; dukeSize?: number; onDukeTap?: () => void }) {
   return (
     <div className="relative overflow-hidden" style={{ height }}>
-      <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 200 125" preserveAspectRatio="xMidYMax slice">
-        {/* soft shadow so Duke doesn't float */}
-        <ellipse cx="96" cy="105.5" rx="17" ry="2.6" fill="#000" opacity=".14" />
-        <DukeSvgSprite anim={anim} x={44.5} y={28.6} width={98} />
-      </svg>
+      <div className="absolute inset-x-0 bottom-2 flex justify-center">
+        {/* nudge so his body (not the empty cell) is centered */}
+        <div style={{ transform: `translateX(${(0.5 - (BODY.left + BODY.right) / 2 / CELL_W) * dukeSize}px)` }}>
+          <DukeFigure anim={anim} size={dukeSize} />
+        </div>
+      </div>
       {onDukeTap && (
-        <button type="button" aria-label="Pet Duke" onClick={onDukeTap} className="absolute bottom-[8%] left-1/2 h-[45%] w-[28%] -translate-x-[54%] rounded-full" />
+        <button type="button" aria-label="Pet Duke" onClick={onDukeTap} className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full" style={{ width: dukeSize * 0.45, height: dukeSize * 0.5 }} />
       )}
       {children}
     </div>
