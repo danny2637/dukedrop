@@ -89,11 +89,13 @@ function Decor({ anim }: { anim: DukeAnim }) {
  * because the AI-made frames don't line up and look wobbly when played in order.
  */
 const PLAY_FRAMES = false;
+/** Which frame to show for each mood while PLAY_FRAMES is off (picked for clean eyes/face). */
+const STILL_FRAME: Partial<Record<DukeAnim, number>> = { happy: 5 };
 
 /** Animated Duke for use inside an SVG scene (positioned in the scene's own units). */
 export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number; y: number; width: number }) {
   const played = useDukeFrame(anim);
-  const frame = PLAY_FRAMES ? played : 0;
+  const frame = PLAY_FRAMES ? played : (STILL_FRAME[anim] ?? 0);
   const height = (width * CELL_H) / CELL_W;
   return (
     <g key={anim} className={PLAY_FRAMES ? undefined : `duke-move duke-move-${anim}`}>
