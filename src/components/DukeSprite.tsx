@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react';
 
 /**
  * Duke Dog animations, cut from "src/Royal Bulldog Pixel Animation Sprite Sheet.png" into strips in public/duke/.
- * Every frame is a 120×130 cell. Neighboring dogs overlap in the sheet, so each dog was cut out with a
+ * Every frame is a 200×200 cell with at least 27px of empty margin around Duke, so nothing gets clipped. Neighboring dogs overlap in the sheet, so each dog was cut out with a
  * wide window and only the next dog's ear/paw (found along the gap between them) was removed. Frames were aligned to the first one by body shape, so Duke stays put
  * instead of jittering. The sheet's floating extras (zzz, ?, hearts, sparks) were cut out and are drawn
  * here as smooth overlays, because in the sheet they jump between frames.
  */
 export type DukeAnim = 'idle' | 'sleep' | 'tilt' | 'happy' | 'excited';
-export const CELL_W = 120;
-export const CELL_H = 130;
+export const CELL_W = 200;
+export const CELL_H = 200;
 /** Where Duke's feet and body sit inside a cell (for placing him in a scene). */
-export const BODY = { left: 26, right: 102, top: 32, feet: 126 };
+export const BODY = { left: 66, right: 142, top: 63, feet: 157 };
 export const FRAMES: Record<DukeAnim, number> = { idle: 23, sleep: 22, tilt: 22, happy: 23, excited: 22 };
 /** Frames per second. Change these to speed up or slow down each animation. */
 const FPS: Record<DukeAnim, number> = { idle: 4, sleep: 3, tilt: 4, happy: 5, excited: 6 };
@@ -88,8 +88,8 @@ export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number
         <image href={spriteUrl(anim)} width={FRAMES[anim] * CELL_W} height={CELL_H} style={{ imageRendering: 'pixelated' }} />
       </svg>
       <svg x={x} y={y} width={width} height={height} viewBox={`0 0 ${CELL_W} ${CELL_H}`} overflow="visible">
-        {/* decorations were laid out for a body starting at x=12 */}
-        <g transform={`translate(${BODY.left - 12} 0)`}>
+        {/* decorations were laid out for a body starting at x=12, y=32 */}
+        <g transform={`translate(${BODY.left - 12} ${BODY.top - 32})`}>
           <Decor anim={anim} />
         </g>
       </svg>
@@ -100,7 +100,7 @@ export function DukeSvgSprite({ anim, x, y, width }: { anim: DukeAnim; x: number
 /** Static head-and-crown crop of Duke, for small avatars. */
 export function DukeHead({ size }: { size: number }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="27 26 74 74">
+    <svg aria-hidden width={size} height={size} viewBox="67 57 74 74">
       <image href={spriteUrl('idle')} width={FRAMES.idle * CELL_W} height={CELL_H} />
     </svg>
   );
