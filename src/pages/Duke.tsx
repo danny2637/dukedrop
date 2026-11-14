@@ -5,6 +5,7 @@ import { MOOD_LABELS } from '../lib/duke';
 import { dayKey } from '../lib/time';
 import type { DukeMessage } from '../types';
 import { PixelScene, SpeechBubble, DukeAvatar } from '../components/PixelScene';
+import type { DukeAnim } from '../components/DukeSprite';
 import { MoodSlider } from '../components/MoodSlider';
 import { DropRow } from '../components/DropCard';
 import { Avatar } from '../components/Avatar';
@@ -23,6 +24,35 @@ export default function Duke() {
   const lastDuke = [...messages].reverse().find((m) => m.from === 'duke');
   const last = messages[messages.length - 1];
   const awaitingMood = flow?.day === today && flow.step === 'mood';
+
+  // Duke's animation follows the conversation: curious when asking or while you type,
+  // excited when he has drops for you, happy after replying, asleep if left alone.
+  const [anim, setAnim] = useState<DukeAnim>(() => (new Date().getHours() < 5 ? 'sleep' : 'idle'));
+  const lastId = lastDuke?.id;
+  const asking = !!lastDuke && (lastDuke.widget === 'mood' || !!lastDuke.quick?.length);
+  const resting: DukeAnim = asking ? 'tilt' : 'idle';
+  // New Duke message: excited for drop ideas, calm for support, curious for questions, happy otherwise.
+  useEffect(() => {
+    if (!lastDuke) return;
+    // Look at Duke's whole reply (everything since your last message), not just the final bubble.
+    const lastMine = messages.map((m) => m.from).lastIndexOf('me');
+    const reply = messages.slice(lastMine + 1);
+    setAnim(reply.some((m) => m.dropIds?.length) ? 'excited' : lastDuke.widget === 'counseling' || lastDuke.widget === 'emergency' ? 'idle' : asking ? 'tilt' : 'happy');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastId]);
+  // Happy and excited are short reactions, then he settles.
+  useEffect(() => {
+    if (anim !== 'happy' && anim !== 'excited') return;
+    const t = window.setTimeout(() => setAnim(resting), 3200);
+    return () => window.clearTimeout(t);
+  }, [anim, resting]);
+  // Curious while you type; naps after 40 seconds of nothing happening.
+  useEffect(() => {
+    if (text) setAnim('tilt');
+    else setAnim((a) => (a === 'tilt' ? resting : a));
+    const nap = window.setTimeout(() => setAnim('sleep'), 40000);
+    return () => window.clearTimeout(nap);
+  }, [text, lastId, resting]);
 
   // Start today's check-in automatically when Duke hasn't asked yet.
   useEffect(() => {
@@ -51,7 +81,7 @@ export default function Duke() {
         {streak > 0 && <span className="rounded-full bg-gold/15 px-3 py-1.5 text-sm font-extrabold text-[#8A5A12] dark:text-gold" aria-label={`${streak} day check-in streak`}>{streak}-day streak</span>}
       </section>
 
-      <PixelScene height={250}>
+      <PixelScene height={250} anim={anim} onDukeTap={() => setAnim(anim === 'sleep' ? 'excited' : 'happy')}>
         <div className="absolute inset-x-6 top-4 flex justify-center" aria-live="polite">
           {lastDuke && (
             <SpeechBubble className="max-w-[300px] text-[15px] leading-snug">

@@ -166,6 +166,8 @@ export function suggest(ctx: DukeCtx, opts: { vibe?: Vibe; tags?: string[]; afte
     .filter((d) => d.start > after && d.start - ctx.now < 3 * DAY)
     .filter((d) => ctx.spotsLeft(d) > 0 && !ctx.joinedIds.includes(d.id))
     .filter((d) => !classConflict(ctx.classes, d.start, d.start + d.durationMin * 60000))
+    // Asked for something specific? Only suggest drops that match it.
+    .filter((d) => (!opts.vibe && !opts.tags?.length) || (opts.vibe && d.vibe === opts.vibe) || (opts.tags ?? []).some((t) => d.tags.includes(t)))
     .map((d) => {
       let score = 0;
       if (opts.vibe && d.vibe === opts.vibe) score += 5;
@@ -177,6 +179,42 @@ export function suggest(ctx: DukeCtx, opts: { vibe?: Vibe; tags?: string[]; afte
     })
     .sort((a, b) => b.score - a.score);
   return list.slice(0, opts.limit ?? 2).map((x) => x.d.id);
+}
+
+/** "in 30 minutes", "tonight at 7:00 PM", "tomorrow at 3:00 PM", "happening now". */
+export function whenLabel(start: number, now: number) {
+  const mins = Math.round((start - now) / 60000);
+  if (mins <= 0) return 'happening right now';
+  if (mins < 60) return `in ${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+  const d = new Date(start);
+  const clock = fmtMin(d.getHours() * 60 + d.getMinutes());
+  if (mins < 90) return `in about an hour (${clock})`;
+  const days = Math.round((dayStart(start) - dayStart(now)) / DAY);
+  if (days === 0) return d.getHours() >= 17 ? `tonight at ${clock}` : `today at ${clock}`;
+  if (days === 1) return `tomorrow at ${clock}`;
+  return `${DAY_NAMES[d.getDay()]} at ${clock}`;
+}
+
+/** One natural sentence about a drop: "There’s Calc study group at Carrier Library in 30 minutes (2 spots left)." */
+function pitchLine(ctx: DukeCtx, d: Drop) {
+  const left = ctx.spotsLeft(d);
+  const spots = left <= 3 ? ` (only ${left} ${left === 1 ? 'spot' : 'spots'} left)` : '';
+  return `${pick(['Oh nice, there’s', 'Ooh, there’s', 'Good timing, there’s', 'Perfect, there’s'])} ${d.title} at ${d.place.name} ${whenLabel(d.start, ctx.now)}${spots}.`;
+}
+
+/** Messages with drop cards get a sentence naming the soonest one; empty suggestions say so. */
+function pitchify(ctx: DukeCtx, msgs: DukeMessage[]): DukeMessage[] {
+  return msgs.map((m) => {
+    if (!m.dropIds) return m;
+    // Drop generic lead-ins like "Try one of these:" since the pitch names the drop.
+    const lead = m.text
+      .replace(/\s*[^.!?]*\b(?:these|coming up|what’s cooking|what i found|ideas for you|fits you|a couple)\b[^.!?]*:\s*$/i, '')
+      .replace(/:\s*$/, '.')
+      .trim();
+    if (!m.dropIds.length) return { ...m, text: /host one/i.test(m.text) ? m.text : `${lead} Nothing like that is up right now, but you could host one!`, dropIds: undefined };
+    const first = ctx.drops.find((d) => d.id === m.dropIds![0]);
+    return first ? { ...m, text: `${lead ? `${lead} ` : ''}${pitchLine(ctx, first)}${m.dropIds.length > 1 ? ' Here’s another option too:' : ' Tap it to join.'}` } : m;
+  });
 }
 
 // ---------- understanding typed check-in answers ----------
@@ -312,8 +350,19 @@ export function advance(ctx: DukeCtx, flow: Flow, answer: string): { flow: Flow;
       const react = value === 'Running on empty' ? 'No pressure to people today then.' : value === 'Fully charged' ? 'Let’s put that energy to use.' : 'Good to know.';
       return go('want', [msg(`${react} ${QUESTION.want.text}`, { quick: QUESTION.want.quick })]);
     }
-    case 'want':
-      return go('open', [msg('Last one. Anything on your mind? Type whatever you want, I’m all ears.', { quick: ['Nope, I’m good'] })]);
+    case 'want': {
+      // Suggest right away: "I want to study" -> "there’s a study group in 30 minutes".
+      let vibe = value as Vibe;
+      if (answers.battery === 'Running on empty' && vibe === 'Going out') vibe = 'Relaxing';
+      const lastEnd = today.length ? dayStart(ctx.now) + toMin(today[today.length - 1].end) * 60000 : ctx.now;
+      const ids = suggest(ctx, { vibe, after: Math.max(ctx.now, lastEnd - 10 * 60000) });
+      const lead = vibe === 'Studying' ? 'Study mode, love it.' : vibe === 'Relaxing' ? 'A chill one, got it.' : 'Let’s get you out there.';
+      const afterClass = today.length && lastEnd > ctx.now ? ` Your last class ends at ${fmtClock(today[today.length - 1].end)}, so I looked after that.` : '';
+      return go('open', [
+        ...pitchify(ctx, [msg(`${lead}${afterClass}`, { dropIds: ids })]),
+        msg('Last one. Anything on your mind? Type whatever you want, I’m all ears.', { quick: ['Nope, I’m good'] }),
+      ]);
+    }
     case 'open': {
       const out: DukeMessage[] = [];
       if (!/^(nope|no|nah|nothing|i'?m good|all good)/i.test(answer.trim())) out.push(...respond(ctx, answer, true));
@@ -327,20 +376,14 @@ export function advance(ctx: DukeCtx, flow: Flow, answer: string): { flow: Flow;
 
 function wrapUp(ctx: DukeCtx, a: Partial<Record<Step, string>>): DukeMessage[] {
   const mood = Number(a.mood ?? 3);
-  const today = classesOn(ctx.classes, ctx.now);
-  const lastEnd = today.length ? dayStart(ctx.now) + toMin(today[today.length - 1].end) * 60000 : ctx.now;
-  let vibe = (a.want as Vibe) || undefined;
-  if (/empty/i.test(a.battery ?? '') && vibe === 'Going out') vibe = 'Relaxing';
-  const ids = suggest(ctx, { vibe, after: Math.max(ctx.now, lastEnd) });
   const out: DukeMessage[] = [];
-
   const lines: string[] = [];
   if (mood <= 2) lines.push('Thanks for being honest with me. Rough days happen, and you don’t have to push through them alone.');
   else if (mood >= 4) lines.push(ctx.streak >= 2 ? `That’s ${ctx.streak + 1} days in a row checking in. Proud of you.` : 'Love the energy today.');
   else lines.push('Thanks for checking in.');
   if (a.sleep === 'Barely slept') lines.push('Maybe skip the late-night stuff and get to bed a little earlier.');
-  if (today.length && lastEnd > ctx.now) lines.push(`Your last class wraps at ${fmtClock(today[today.length - 1].end)}, so I looked for things after that.`);
-  out.push(msg(`${lines.join(' ')} ${ids.length ? `Here’s what I’d try${vibe ? ` for ${vibe.toLowerCase()}` : ''}:` : 'Nothing fits perfectly right now, but check the Drops tab later!'}`, { dropIds: ids }));
+  lines.push(`I’ll keep an eye out for ${a.want ? a.want.toLowerCase() : 'good'} drops for you.`);
+  out.push(msg(lines.join(' ')));
   if (mood <= 2) out.push(msg('If you want to talk to a real person, the JMU Counseling Center is free and you can call any time. After hours, press 1 for the crisis line.', { widget: 'counseling' }));
   out.push(msg('I’m around all day. Ask me when your next class is, when you’re free, what’s happening tonight, or just vent.', { quick: HELP_QUICK }));
   return out;
@@ -472,6 +515,10 @@ const TAG_WORDS: Record<string, string[]> = {
 };
 
 export function respond(ctx: DukeCtx, text: string, inFlow = false): DukeMessage[] {
+  return pitchify(ctx, respondRaw(ctx, text, inFlow));
+}
+
+function respondRaw(ctx: DukeCtx, text: string, inFlow: boolean): DukeMessage[] {
   const t = text.toLowerCase().replace(/[’']/g, "'").trim();
   // Whole-word matching so short words like "hi" don't match inside "this".
   const has = (...w: string[]) => w.some((x) => new RegExp(`\\b${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t));
@@ -550,6 +597,12 @@ export function respond(ctx: DukeCtx, text: string, inFlow = false): DukeMessage
     }
   }
 
+  if (has('go out', 'going out', 'want to go out', 'get out')) {
+    return [msg('Let’s get you out there:', { dropIds: suggest(ctx, { vibe: 'Going out' }) })];
+  }
+  if (has('relax', 'relaxing', 'chill', 'low key', 'lowkey', 'unwind')) {
+    return [msg('Something chill, got it:', { dropIds: suggest(ctx, { vibe: 'Relaxing' }) })];
+  }
   if (has('bored', 'tonight', 'do something', 'plans', 'happening', 'weekend', 'fun', 'what should i do', 'anything to do')) {
     return [msg(pick(['Here’s what’s happening that fits you:', 'Bored? Not on my watch.', 'Got a few ideas for you:']), { dropIds: suggest(ctx, { vibe: has('chill', 'relax') ? 'Relaxing' : undefined, limit: 3 }) })];
   }
